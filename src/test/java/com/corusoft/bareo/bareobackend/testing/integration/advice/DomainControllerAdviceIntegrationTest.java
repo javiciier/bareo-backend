@@ -7,7 +7,7 @@
 package com.corusoft.bareo.bareobackend.testing.integration.advice;
 
 import com.corusoft.bareo.bareobackend.presentation.controller.advice.DomainControllerAdvice;
-import com.corusoft.bareo.bareobackend.testing.config.annotation.WebControllerTest;
+import com.corusoft.bareo.bareobackend.testing.config.annotation.WebIntegrationTest;
 
-@WebControllerTest(controllers = {DomainControllerAdvice.class})
+@WebIntegrationTest(controllers = {DomainControllerAdvice.class})
 public class DomainControllerAdviceIntegrationTest {}

@@ -17,6 +17,6 @@ import org.springframework.test.context.ActiveProfiles;
 
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
-@ActiveProfiles(profiles = {"test"})
+@ActiveProfiles(profiles = {"testing"})
 @TestInstance(Lifecycle.PER_CLASS)
 public @interface BaseTestConfig {}

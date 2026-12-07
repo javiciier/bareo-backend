@@ -22,6 +22,13 @@ public class TestContainersConfiguration {
     DockerImageName dockerImageName =
         DockerImageName.parse(POSTGIS_IMAGE_NAME).asCompatibleSubstituteFor("postgres");
 
-    return new PostgreSQLContainer(dockerImageName);
+    PostgreSQLContainer container =
+        new PostgreSQLContainer(dockerImageName)
+            .withDatabaseName("bareo")
+            .withUsername("testuser")
+            .withPassword("password");
+
+    container.start();
+    return container;
   }
 }

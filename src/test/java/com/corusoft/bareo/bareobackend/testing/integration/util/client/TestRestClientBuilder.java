@@ -37,7 +37,7 @@ public class TestRestClientBuilder {
     // RestTestClient is a wrapper of MockMvc, so MockMvc can be customized
     MockMvc mockMvc =
         MockMvcBuilders.webAppContextSetup(webApplicationContext)
-            .addFilters(
+            .addFilter(
                 (ServletRequest request, ServletResponse response, FilterChain chain) -> {
                   // Add all request attributes to client
                   requestAttributes.forEach(request::setAttribute);

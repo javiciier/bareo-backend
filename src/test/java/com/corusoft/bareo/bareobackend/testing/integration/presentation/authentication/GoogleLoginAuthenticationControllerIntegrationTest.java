@@ -6,19 +6,20 @@
  */
 package com.corusoft.bareo.bareobackend.testing.integration.presentation.authentication;
 
-import com.corusoft.bareo.bareobackend.application.usecase.authentication.GoogleLoginUseCase;
-import com.corusoft.bareo.bareobackend.application.usecase.authentication.command.GoogleLoginUseCaseCommand;
-import com.corusoft.bareo.bareobackend.application.usecase.authentication.result.GoogleLoginUseCaseResult;
 import com.corusoft.bareo.bareobackend.domain.entity.user.User;
+import com.corusoft.bareo.bareobackend.infrastructure.thirdparty.firebase.FirebaseService;
 import com.corusoft.bareo.bareobackend.presentation.api.ApiResponse;
-import com.corusoft.bareo.bareobackend.presentation.controller.rest.authentication.google.GoogleLoginAuthenticationController;
 import com.corusoft.bareo.bareobackend.presentation.dto.auth.request.GoogleLoginRequest;
 import com.corusoft.bareo.bareobackend.presentation.dto.auth.response.AuthenticatedUserResponse;
 import com.corusoft.bareo.bareobackend.presentation.dto.user.response.UserSummaryResponse;
-import com.corusoft.bareo.bareobackend.testing.config.annotation.WebControllerTest;
+import com.corusoft.bareo.bareobackend.testing.config.annotation.EndToEndIntegrationTest;
 import com.corusoft.bareo.bareobackend.testing.dataset.TestUserDataset;
 import com.corusoft.bareo.bareobackend.testing.integration.util.client.TestRestClient;
 import com.corusoft.bareo.bareobackend.testing.integration.util.client.TestRestClientBuilder;
+import com.corusoft.bareo.bareobackend.testing.mocking.firebase.FirebaseAuthMock;
+
+import com.google.firebase.auth.FirebaseToken;
+import com.google.firebase.auth.UserRecord;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,27 +31,25 @@ import static com.corusoft.bareo.bareobackend.testing.dataset.TestUserDataset.RA
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-@WebControllerTest(controllers = {GoogleLoginAuthenticationController.class})
+@EndToEndIntegrationTest
 public class GoogleLoginAuthenticationControllerIntegrationTest {
   private static final String ENDPOINT = "/v1/auth/google";
   private final User testUser = TestUserDataset.getTestUser();
 
   @Autowired private TestRestClientBuilder testRestClientBuilder;
-
-  @MockitoBean private GoogleLoginUseCase googleLoginUseCase;
+  @MockitoBean private FirebaseService firebaseService;
 
   @Test
   void when_googleLogin_then_ok() {
     // Arrange
-    GoogleLoginUseCaseCommand expectedCommand = new GoogleLoginUseCaseCommand(RAW_JWT_TOKEN);
-    GoogleLoginUseCaseResult expectedResult = new GoogleLoginUseCaseResult(testUser);
-    when(googleLoginUseCase.execute(any(GoogleLoginUseCaseCommand.class)))
-        .thenReturn(expectedResult);
+    FirebaseToken firebaseToken = FirebaseAuthMock.mockFirebaseToken(testUser);
+    UserRecord userRecord = FirebaseAuthMock.mockUserRecord(testUser);
+    when(firebaseService.verifyToken(RAW_JWT_TOKEN)).thenReturn(firebaseToken);
+    when(firebaseService.getUser(testUser.getId())).thenReturn(userRecord);
 
     // Act
     TestRestClient testClient = testRestClientBuilder.build();
@@ -65,7 +64,6 @@ public class GoogleLoginAuthenticationControllerIntegrationTest {
             .getResponseBody();
 
     // Assert
-    verify(googleLoginUseCase).execute(expectedCommand);
     assertAll(
         () -> assertNotNull(apiResponse),
         () -> assertTrue(apiResponse.success()),
@@ -77,8 +75,8 @@ public class GoogleLoginAuthenticationControllerIntegrationTest {
         () -> assertEquals(authenticatedUser.token(), RAW_JWT_TOKEN),
         () -> assertNotNull(authenticatedUser.userSummary()),
         () -> assertEquals(userSummary.id(), testUser.getId().value()),
-        () -> assertEquals(userSummary.username(), testUser.getUsername().value()),
-        () -> assertEquals(userSummary.city(), testUser.getCity()),
-        () -> assertEquals(userSummary.avatarUrl(), testUser.getAvatar().toString()));
+        () -> assertEquals(userSummary.avatarUrl(), testUser.getAvatar().toString()),
+        () -> assertNull(userSummary.city()),
+        () -> assertNull(userSummary.username()));
   }
 }

@@ -25,10 +25,12 @@ import com.google.firebase.cloud.StorageClient;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.ResourceLoader;
 
 /** Configuration class to initialize Firebase services. */
+@Profile("!testing")
 @Slf4j
 @Configuration
 public class FirebaseConfiguration {

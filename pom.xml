@@ -231,8 +231,20 @@
         <directory>src/main/resources-filtered</directory>
         <filtering>true</filtering>
       </resource>
+
+      <resource>
+        <directory>docker</directory>
+        <filtering>false</filtering>
+      </resource>
     </resources>
-	
+
+    <testResources>
+      <testResource>
+        <directory>docker</directory>
+        <filtering>false</filtering>
+      </testResource>
+    </testResources>
+
 		<plugins>
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
@@ -434,7 +446,7 @@
             <filtering>true</filtering>
           </resource>
         </resources>
-        
+
         <plugins>
           <!-- Use Surefire for unit testing -->
           <plugin>

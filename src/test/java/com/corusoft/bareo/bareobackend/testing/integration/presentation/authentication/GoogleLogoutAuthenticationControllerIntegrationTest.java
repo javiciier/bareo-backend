@@ -6,12 +6,10 @@
  */
 package com.corusoft.bareo.bareobackend.testing.integration.presentation.authentication;
 
-import com.corusoft.bareo.bareobackend.application.usecase.authentication.GoogleLogoutUseCase;
-import com.corusoft.bareo.bareobackend.application.usecase.authentication.command.GoogleLogoutUseCaseCommand;
 import com.corusoft.bareo.bareobackend.domain.entity.user.User;
+import com.corusoft.bareo.bareobackend.infrastructure.thirdparty.firebase.FirebaseService;
 import com.corusoft.bareo.bareobackend.presentation.api.ApiResponse;
-import com.corusoft.bareo.bareobackend.presentation.controller.rest.authentication.google.GoogleLogoutAuthenticationController;
-import com.corusoft.bareo.bareobackend.testing.config.annotation.WebControllerTest;
+import com.corusoft.bareo.bareobackend.testing.config.annotation.EndToEndIntegrationTest;
 import com.corusoft.bareo.bareobackend.testing.dataset.TestUserDataset;
 import com.corusoft.bareo.bareobackend.testing.integration.util.client.TestRestClient;
 import com.corusoft.bareo.bareobackend.testing.integration.util.client.TestRestClientBuilder;
@@ -26,24 +24,20 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.verify;
 
-@WebControllerTest(controllers = {GoogleLogoutAuthenticationController.class})
+@EndToEndIntegrationTest
 public class GoogleLogoutAuthenticationControllerIntegrationTest {
   private static final String ENDPOINT = "/v1/auth/google/logout";
   private final User testUser = TestUserDataset.getTestUser();
 
   @Autowired private TestRestClientBuilder testRestClientBuilder;
-
-  @MockitoBean private GoogleLogoutUseCase googleLogoutUseCase;
+  @MockitoBean private FirebaseService firebaseService;
 
   @Test
   void when_googleLogout_then_ok() {
     // Arrange
-    GoogleLogoutUseCaseCommand expectedCommand = new GoogleLogoutUseCaseCommand(testUser.getId());
-    doNothing().when(googleLogoutUseCase).execute(any(GoogleLogoutUseCaseCommand.class));
+    doNothing().when(firebaseService).revokeToken(testUser.getId());
 
     // Act
     TestRestClient testClient = testRestClientBuilder.withUserIdAttribute(testUser.getId()).build();
@@ -57,7 +51,6 @@ public class GoogleLogoutAuthenticationControllerIntegrationTest {
             .expectBody(new ParameterizedTypeReference<ApiResponse<Void>>() {})
             .returnResult()
             .getResponseBody();
-    verify(googleLogoutUseCase).execute(expectedCommand);
 
     assertAll(
         () -> assertNotNull(apiResponse),
