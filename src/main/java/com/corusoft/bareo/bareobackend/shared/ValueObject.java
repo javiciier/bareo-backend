@@ -8,9 +8,9 @@ package com.corusoft.bareo.bareobackend.shared;
 
 public interface ValueObject<T> {
 
-  T value();
+    T value();
 
-  static String asString(ValueObject<?> vo) {
-    return "%s".formatted(vo.value());
-  }
+    static String asString(ValueObject<?> vo) {
+        return "%s".formatted(vo.value());
+    }
 }

@@ -10,11 +10,11 @@ import lombok.Getter;
 
 @Getter
 public enum TokenClaim {
-  ROLE_CLAIM("role");
+    ROLE_CLAIM("role");
 
-  private final String claimName;
+    private final String claimName;
 
-  TokenClaim(String claimName) {
-    this.claimName = claimName;
-  }
+    TokenClaim(String claimName) {
+        this.claimName = claimName;
+    }
 }

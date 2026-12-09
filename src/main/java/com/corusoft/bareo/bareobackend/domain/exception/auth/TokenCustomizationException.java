@@ -11,7 +11,7 @@ import com.corusoft.bareo.bareobackend.domain.exception.DomainException;
 
 public class TokenCustomizationException extends DomainException {
 
-  public TokenCustomizationException(UserId userId) {
-    super(TokenCustomizationException.class, userId);
-  }
+    public TokenCustomizationException(UserId userId) {
+        super(TokenCustomizationException.class, userId);
+    }
 }

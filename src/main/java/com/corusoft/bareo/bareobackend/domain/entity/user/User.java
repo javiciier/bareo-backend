@@ -27,27 +27,27 @@ import static java.util.Objects.hash;
 @Builder(toBuilder = true)
 public class User {
 
-  private final UserId id;
-  private final UsernameVO username;
-  private final EmailVO email;
-  private final UserGender gender;
-  private final String city;
-  private final ISOCountryCodeVO countryCode;
-  private final UserAvatarVO avatar;
-  private final Instant createdAt;
-  private final Instant updatedAt;
+    private final UserId id;
+    private final UsernameVO username;
+    private final EmailVO email;
+    private final UserGender gender;
+    private final String city;
+    private final ISOCountryCodeVO countryCode;
+    private final UserAvatarVO avatar;
+    private final Instant createdAt;
+    private final Instant updatedAt;
 
-  @Override
-  public boolean equals(Object obj) {
-    if (this == obj) return true;
-    if (obj == null || getClass() != obj.getClass()) return false;
-    User other = (User) obj;
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
+        User other = (User) obj;
 
-    return Objects.equals(id, other.id);
-  }
+        return Objects.equals(id, other.id);
+    }
 
-  @Override
-  public int hashCode() {
-    return hash(id, username, email, createdAt);
-  }
+    @Override
+    public int hashCode() {
+        return hash(id, username, email, createdAt);
+    }
 }

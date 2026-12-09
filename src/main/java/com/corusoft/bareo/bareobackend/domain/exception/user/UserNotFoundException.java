@@ -11,7 +11,7 @@ import com.corusoft.bareo.bareobackend.domain.exception.DomainException;
 
 public class UserNotFoundException extends DomainException {
 
-  public UserNotFoundException(UserId userId) {
-    super(UserNotFoundException.class, userId);
-  }
+    public UserNotFoundException(UserId userId) {
+        super(UserNotFoundException.class, userId);
+    }
 }

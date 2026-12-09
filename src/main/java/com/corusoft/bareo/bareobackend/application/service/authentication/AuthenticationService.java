@@ -24,35 +24,35 @@ import org.springframework.stereotype.Service;
 @Service
 public class AuthenticationService {
 
-  private final FirebaseService firebaseService;
+    private final FirebaseService firebaseService;
 
-  public AuthenticationService(FirebaseService firebaseService) {
-    this.firebaseService = firebaseService;
-  }
-
-  public User authenticateUserWithToken(String token)
-      throws IllegalArgumentException, ExpiredTokenException, InvalidTokenException {
-    UserId userId;
-
-    // Validate token
-    try {
-      FirebaseToken firebaseToken = verifyToken(token);
-      userId = new UserId(firebaseToken.getUid());
-    } catch (IllegalArgumentException | ExpiredTokenException | InvalidTokenException e) {
-      logger.error("Could not authenticate user using token", e);
-      throw e;
+    public AuthenticationService(FirebaseService firebaseService) {
+        this.firebaseService = firebaseService;
     }
 
-    UserRecord userRecord = firebaseService.getUser(userId);
-    return FirebaseAdapter.toDomainUser(userRecord);
-  }
+    public User authenticateUserWithToken(String token)
+            throws IllegalArgumentException, ExpiredTokenException, InvalidTokenException {
+        UserId userId;
 
-  public FirebaseToken verifyToken(String token)
-      throws IllegalArgumentException, ExpiredTokenException, InvalidTokenException {
-    return firebaseService.verifyToken(token);
-  }
+        // Validate token
+        try {
+            FirebaseToken firebaseToken = verifyToken(token);
+            userId = new UserId(firebaseToken.getUid());
+        } catch (IllegalArgumentException | ExpiredTokenException | InvalidTokenException e) {
+            logger.error("Could not authenticate user using token", e);
+            throw e;
+        }
 
-  public void revokeAuthentication(UserId userId) throws InvalidTokenException {
-    firebaseService.revokeToken(userId);
-  }
+        UserRecord userRecord = firebaseService.getUser(userId);
+        return FirebaseAdapter.toDomainUser(userRecord);
+    }
+
+    public FirebaseToken verifyToken(String token)
+            throws IllegalArgumentException, ExpiredTokenException, InvalidTokenException {
+        return firebaseService.verifyToken(token);
+    }
+
+    public void revokeAuthentication(UserId userId) throws InvalidTokenException {
+        firebaseService.revokeToken(userId);
+    }
 }

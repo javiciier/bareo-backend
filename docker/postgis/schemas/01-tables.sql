@@ -1,3 +1,8 @@
+CREATE SCHEMA IF NOT EXISTS users;
+CREATE SCHEMA IF NOT EXISTS places;
+CREATE SCHEMA IF NOT EXISTS routes;
+
+
 -- ======================================== ENTITIES ========================================
 CREATE TABLE users.user_account
 (

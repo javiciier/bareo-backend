@@ -15,36 +15,35 @@ import static java.util.Objects.isNull;
 
 public class TestRestClient {
 
-  private final RestTestClient restClient;
+    private final RestTestClient restClient;
 
-  public TestRestClient(RestTestClient restClient) {
-    this.restClient = restClient;
-  }
-
-  // region PUBLIC CLIENT METHODS
-
-  public ResponseSpec get(String endpoint) {
-    return restClient.get().uri(endpoint).accept(MediaType.APPLICATION_JSON).exchange();
-  }
-
-  public ResponseSpec post(String endpoint) {
-    return post(endpoint, null);
-  }
-
-  public ResponseSpec post(String endpoint, Object body) {
-    RequestBodySpec requestSpec =
-        restClient
-            .post()
-            .uri(endpoint)
-            .contentType(MediaType.APPLICATION_JSON)
-            .accept(MediaType.APPLICATION_JSON);
-    if (!isNull(body)) {
-      requestSpec.body(body);
+    public TestRestClient(RestTestClient restClient) {
+        this.restClient = restClient;
     }
 
-    return requestSpec.exchange();
-  }
+    // region PUBLIC CLIENT METHODS
 
-  // endregion PUBLIC CLIENT METHODS
+    public ResponseSpec get(String endpoint) {
+        return restClient.get().uri(endpoint).accept(MediaType.APPLICATION_JSON).exchange();
+    }
+
+    public ResponseSpec post(String endpoint) {
+        return post(endpoint, null);
+    }
+
+    public ResponseSpec post(String endpoint, Object body) {
+        RequestBodySpec requestSpec = restClient
+                .post()
+                .uri(endpoint)
+                .contentType(MediaType.APPLICATION_JSON)
+                .accept(MediaType.APPLICATION_JSON);
+        if (!isNull(body)) {
+            requestSpec.body(body);
+        }
+
+        return requestSpec.exchange();
+    }
+
+    // endregion PUBLIC CLIENT METHODS
 
 }

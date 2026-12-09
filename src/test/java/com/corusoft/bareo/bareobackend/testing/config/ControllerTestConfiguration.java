@@ -17,9 +17,9 @@ import org.springframework.web.context.WebApplicationContext;
 @TestConfiguration
 public class ControllerTestConfiguration {
 
-  @Bean
-  @Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE) // Create new instance each time it is called
-  public TestRestClientBuilder testRestClientBuilder(WebApplicationContext webApplicationContext) {
-    return new TestRestClientBuilder(webApplicationContext);
-  }
+    @Bean
+    @Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE) // Create new instance each time it is called
+    public TestRestClientBuilder testRestClientBuilder(WebApplicationContext webApplicationContext) {
+        return new TestRestClientBuilder(webApplicationContext);
+    }
 }

@@ -9,7 +9,7 @@ package com.corusoft.bareo.bareobackend.testing.integration.presentation.authent
 import com.corusoft.bareo.bareobackend.domain.entity.user.User;
 import com.corusoft.bareo.bareobackend.infrastructure.thirdparty.firebase.FirebaseService;
 import com.corusoft.bareo.bareobackend.presentation.api.ApiResponse;
-import com.corusoft.bareo.bareobackend.testing.config.annotation.EndToEndIntegrationTest;
+import com.corusoft.bareo.bareobackend.testing.config.annotation.integration.E2EIntegrationTest;
 import com.corusoft.bareo.bareobackend.testing.dataset.TestUserDataset;
 import com.corusoft.bareo.bareobackend.testing.integration.util.client.TestRestClient;
 import com.corusoft.bareo.bareobackend.testing.integration.util.client.TestRestClientBuilder;
@@ -26,35 +26,38 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.doNothing;
 
-@EndToEndIntegrationTest
+@E2EIntegrationTest
 public class GoogleLogoutAuthenticationControllerIntegrationTest {
-  private static final String ENDPOINT = "/v1/auth/google/logout";
-  private final User testUser = TestUserDataset.getTestUser();
+    private static final String ENDPOINT = "/v1/auth/google/logout";
+    private final User testUser = TestUserDataset.getTestUser();
 
-  @Autowired private TestRestClientBuilder testRestClientBuilder;
-  @MockitoBean private FirebaseService firebaseService;
+    @Autowired
+    private TestRestClientBuilder testRestClientBuilder;
 
-  @Test
-  void when_googleLogout_then_ok() {
-    // Arrange
-    doNothing().when(firebaseService).revokeToken(testUser.getId());
+    @MockitoBean
+    private FirebaseService firebaseService;
 
-    // Act
-    TestRestClient testClient = testRestClientBuilder.withUserIdAttribute(testUser.getId()).build();
-    ResponseSpec controllerResponse = testClient.post(ENDPOINT);
+    @Test
+    void when_googleLogout_then_ok() {
+        // Arrange
+        doNothing().when(firebaseService).revokeToken(testUser.getId());
 
-    // Assert
-    ApiResponse<Void> apiResponse =
-        controllerResponse
-            .expectStatus()
-            .isOk()
-            .expectBody(new ParameterizedTypeReference<ApiResponse<Void>>() {})
-            .returnResult()
-            .getResponseBody();
+        // Act
+        TestRestClient testClient =
+                testRestClientBuilder.withUserIdAttribute(testUser.getId()).build();
+        ResponseSpec controllerResponse = testClient.post(ENDPOINT);
 
-    assertAll(
-        () -> assertNotNull(apiResponse),
-        () -> assertTrue(apiResponse.success()),
-        () -> assertNull(apiResponse.data()));
-  }
+        // Assert
+        ApiResponse<Void> apiResponse = controllerResponse
+                .expectStatus()
+                .isOk()
+                .expectBody(new ParameterizedTypeReference<ApiResponse<Void>>() {})
+                .returnResult()
+                .getResponseBody();
+
+        assertAll(
+                () -> assertNotNull(apiResponse),
+                () -> assertTrue(apiResponse.success()),
+                () -> assertNull(apiResponse.data()));
+    }
 }

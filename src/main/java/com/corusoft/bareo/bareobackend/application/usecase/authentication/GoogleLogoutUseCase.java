@@ -19,23 +19,23 @@ import org.springframework.stereotype.Service;
 @Slf4j
 public class GoogleLogoutUseCase {
 
-  private final AuthenticationService authenticationService;
+    private final AuthenticationService authenticationService;
 
-  public GoogleLogoutUseCase(AuthenticationService authenticationService) {
-    this.authenticationService = authenticationService;
-  }
-
-  public void execute(GoogleLogoutUseCaseCommand command) {
-    logger.trace("Executing {}", getClass().getSimpleName());
-
-    UserId userId = command.userId();
-    try {
-      authenticationService.revokeAuthentication(userId);
-    } catch (InvalidTokenException e) {
-      logger.error("Cannot invalidate token from user '{}'", userId);
-      throw e;
+    public GoogleLogoutUseCase(AuthenticationService authenticationService) {
+        this.authenticationService = authenticationService;
     }
 
-    logger.trace("Executed {}", getClass().getSimpleName());
-  }
+    public void execute(GoogleLogoutUseCaseCommand command) {
+        logger.trace("Executing {}", getClass().getSimpleName());
+
+        UserId userId = command.userId();
+        try {
+            authenticationService.revokeAuthentication(userId);
+        } catch (InvalidTokenException e) {
+            logger.error("Cannot invalidate token from user '{}'", userId);
+            throw e;
+        }
+
+        logger.trace("Executed {}", getClass().getSimpleName());
+    }
 }

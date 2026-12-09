@@ -52,7 +52,7 @@
     <jts-core.version>1.20.0</jts-core.version>
 
     <!-- Plugins versions -->
-    <spotless.plugin.version>3.10.3</spotless.plugin.version>
+    <spotless.plugin.version>3.12.0</spotless.plugin.version>
     
     <!-- Code coverage -->
     <sonar.coverage.jacoco.xmlReportPaths>
@@ -233,17 +233,10 @@
       </resource>
 
       <resource>
-        <directory>docker</directory>
+        <directory>docker/</directory>
         <filtering>false</filtering>
       </resource>
     </resources>
-
-    <testResources>
-      <testResource>
-        <directory>docker</directory>
-        <filtering>false</filtering>
-      </testResource>
-    </testResources>
 
 		<plugins>
 			<plugin>
@@ -338,14 +331,8 @@
               <include>src/main/java/**/*.java</include>
               <include>src/test/java/**/*.java</include>
             </includes>
-            <!-- Google Java Style -->
-            <googleJavaFormat />
-            <indent>
-              <spaces>true</spaces>
-              <spacesPerTab>2</spacesPerTab>
-            </indent>
-
-            <toggleOffOn />
+            <!-- Palantir Java Style -->
+              <palantirJavaFormat/>
             <expandWildcardImports/>
             <shortenFullyQualifiedTypes />
             <importOrder>
@@ -357,7 +344,9 @@
             <trimTrailingWhitespace/>
             <formatAnnotations />
             <endWithNewline/>
-            <removeUnusedImports/>
+            <removeUnusedImports>
+              <engine>cleanthat-javaparser-unnecessaryimport</engine>
+            </removeUnusedImports>
           </java>
         </configuration>
         <executions>
@@ -456,20 +445,60 @@
             <configuration>
               <argLine>@{argLine} -XX:+EnableDynamicAgentLoading</argLine>
               <skipTests>false</skipTests>
-              <includes>
-                <include>**/*UnitTest.java</include>
-              </includes>
-              <excludes>
-                <exclude>**/*IntegrationTest.java</exclude>
-              </excludes>
             </configuration>
             <executions>
+              <!-- Execute tests as configured -->
               <execution>
-                <id>unit-tests-execution</id>
+                <id>default-test</id>
+                <configuration>
+                  <skip>true</skip>
+                </configuration>
+              </execution>
+
+              <!-- Domain tests -->
+              <execution>
+                <id>01-domain-unit-tests-execution</id>
+                <configuration>
+                  <groups>domain</groups>
+                </configuration>
                 <goals>
                   <goal>test</goal>
                 </goals>
               </execution>
+
+              <!-- Service tests -->
+              <execution>
+                <id>02-service-unit-tests-execution</id>
+                <configuration>
+                  <groups>service</groups>
+                </configuration>
+                <goals>
+                  <goal>test</goal>
+                </goals>
+              </execution>
+
+              <!-- Use cases tests -->
+              <execution>
+                <id>03-usecase-unit-tests-execution</id>
+                <configuration>
+                  <groups>usecase</groups>
+                </configuration>
+                <goals>
+                  <goal>test</goal>
+                </goals>
+              </execution>
+
+              <!-- End-2-End logic tests -->
+              <execution>
+                <id>04-integration-tests-execution</id>
+                <configuration>
+                  <groups>e2e</groups>
+                </configuration>
+                <goals>
+                  <goal>test</goal>
+                </goals>
+              </execution>
+
             </executions>
           </plugin>
           
@@ -480,26 +509,8 @@
             <version>${maven-failsafe-plugin.version}</version>
             <configuration>
               <argLine>@{argLine} -XX:+EnableDynamicAgentLoading</argLine>
-              <skipTests>false</skipTests>
-              <systemPropertyVariables>
-                <compose.file.path>${project.basedir}/compose-test.yaml</compose.file.path>
-              </systemPropertyVariables>
-              <includes>
-                <include>**/*IntegrationTest.java</include>
-              </includes>
-              <excludes>
-                <exclude>**/*UnitTest.java</exclude>
-              </excludes>
             </configuration>
-            <executions>
-              <execution>
-                <id>integration-tests-execution</id>
-                <goals>
-                  <goal>integration-test</goal>
-                  <goal>verify</goal>
-                </goals>
-              </execution>
-            </executions>
+
           </plugin>
         
         </plugins>

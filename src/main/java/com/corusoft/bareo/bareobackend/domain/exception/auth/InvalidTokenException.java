@@ -10,7 +10,7 @@ import com.corusoft.bareo.bareobackend.domain.exception.DomainException;
 
 public class InvalidTokenException extends DomainException {
 
-  public InvalidTokenException() {
-    super(InvalidTokenException.class);
-  }
+    public InvalidTokenException() {
+        super(InvalidTokenException.class);
+    }
 }

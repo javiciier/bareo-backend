@@ -37,108 +37,104 @@ import static com.corusoft.bareo.bareobackend.presentation.api.ApiResponseBuilde
 @Slf4j
 public class GenericControllerAdvice {
 
-  private final MessageTranslator translator;
+    private final MessageTranslator translator;
 
-  public GenericControllerAdvice(MessageTranslator translator) {
-    this.translator = translator;
-  }
+    public GenericControllerAdvice(MessageTranslator translator) {
+        this.translator = translator;
+    }
 
-  private void logError(Exception ex) {
-    logger.error("A {} exception was thrown", ex.getClass().getSimpleName(), ex);
-    logger.error(ex.getMessage());
-  }
+    private void logError(Exception ex) {
+        logger.error("A {} exception was thrown", ex.getClass().getSimpleName(), ex);
+        logger.error(ex.getMessage());
+    }
 
-  /**
-   * Default exception handler to manage uncaught exceptions on runtime.
-   *
-   * @param ex Exception that is not managed by another {@link ExceptionHandler}
-   */
-  @ResponseBody
-  @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-  @ExceptionHandler({RuntimeException.class})
-  public ApiResponse<ApiErrorResponseBody> handleUnexpectedExceptions(Exception ex) {
-    logger.error("An uncaught exception was thrown on runtime: {}", ex.getClass());
-    String errorMessage = translator.generateMessage(ex.getClass().getName());
+    /**
+     * Default exception handler to manage uncaught exceptions on runtime.
+     *
+     * @param ex Exception that is not managed by another {@link ExceptionHandler}
+     */
+    @ResponseBody
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    @ExceptionHandler({RuntimeException.class})
+    public ApiResponse<ApiErrorResponseBody> handleUnexpectedExceptions(Exception ex) {
+        logger.error("An uncaught exception was thrown on runtime: {}", ex.getClass());
+        String errorMessage = translator.generateMessage(ex.getClass().getName());
 
-    return error(HttpStatus.INTERNAL_SERVER_ERROR, errorMessage, ex);
-  }
+        return error(HttpStatus.INTERNAL_SERVER_ERROR, errorMessage, ex);
+    }
 
-  @ResponseBody
-  @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-  @ExceptionHandler({NullPointerException.class})
-  public ApiResponse<ApiErrorResponseBody> handleNullPointerExceptions(NullPointerException ex) {
-    logError(ex);
-    String errorMessage = translator.generateMessage(ex.getClass().getName());
+    @ResponseBody
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    @ExceptionHandler({NullPointerException.class})
+    public ApiResponse<ApiErrorResponseBody> handleNullPointerExceptions(NullPointerException ex) {
+        logError(ex);
+        String errorMessage = translator.generateMessage(ex.getClass().getName());
 
-    return error(HttpStatus.INTERNAL_SERVER_ERROR, errorMessage, ex);
-  }
+        return error(HttpStatus.INTERNAL_SERVER_ERROR, errorMessage, ex);
+    }
 
-  @ResponseBody
-  @ResponseStatus(HttpStatus.BAD_REQUEST)
-  @ExceptionHandler({IllegalArgumentException.class})
-  public ApiResponse<ApiErrorResponseBody> handleIllegalArgumentException(
-      IllegalArgumentException ex) {
-    logError(ex);
-    String errorMessage = translator.generateMessage(ex.getClass().getName());
+    @ResponseBody
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @ExceptionHandler({IllegalArgumentException.class})
+    public ApiResponse<ApiErrorResponseBody> handleIllegalArgumentException(IllegalArgumentException ex) {
+        logError(ex);
+        String errorMessage = translator.generateMessage(ex.getClass().getName());
 
-    return error(HttpStatus.BAD_REQUEST, errorMessage, ex);
-  }
+        return error(HttpStatus.BAD_REQUEST, errorMessage, ex);
+    }
 
-  // region Spring exception handlers
+    // region Spring exception handlers
 
-  @ResponseBody
-  @ResponseStatus(HttpStatus.BAD_REQUEST)
-  @ExceptionHandler(MethodArgumentNotValidException.class)
-  public ApiResponse<ApiErrorResponseBody> handleMethodArgumentNotValid(
-      MethodArgumentNotValidException ex) {
-    logError(ex);
+    @ResponseBody
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ApiResponse<ApiErrorResponseBody> handleMethodArgumentNotValid(MethodArgumentNotValidException ex) {
+        logError(ex);
 
-    List<ApiValidationErrorDetails> errorsList =
-        ex.getBindingResult().getFieldErrors().stream()
-            .map(ApiValidationErrorDetails::new)
-            .toList();
-    String errorMessage = translator.generateMessage(ex.getClass().getName());
+        List<ApiValidationErrorDetails> errorsList = ex.getBindingResult().getFieldErrors().stream()
+                .map(ApiValidationErrorDetails::new)
+                .toList();
+        String errorMessage = translator.generateMessage(ex.getClass().getName());
 
-    return error(HttpStatus.BAD_REQUEST, errorMessage, ex, errorsList);
-  }
+        return error(HttpStatus.BAD_REQUEST, errorMessage, ex, errorsList);
+    }
 
-  @ResponseBody
-  @ResponseStatus(HttpStatus.BAD_REQUEST)
-  @ExceptionHandler(MissingServletRequestParameterException.class)
-  public ApiResponse<ApiErrorResponseBody> handleMissingServletRequestParameterException(
-      MissingServletRequestParameterException ex) {
-    logError(ex);
+    @ResponseBody
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ApiResponse<ApiErrorResponseBody> handleMissingServletRequestParameterException(
+            MissingServletRequestParameterException ex) {
+        logError(ex);
 
-    Object[] args = {ex.getParameterName(), ex.getParameterType()};
-    String errorMessage = translator.generateMessage(ex.getClass().getName(), args);
+        Object[] args = {ex.getParameterName(), ex.getParameterType()};
+        String errorMessage = translator.generateMessage(ex.getClass().getName(), args);
 
-    return error(HttpStatus.BAD_REQUEST, errorMessage, ex);
-  }
+        return error(HttpStatus.BAD_REQUEST, errorMessage, ex);
+    }
 
-  @ResponseBody
-  @ResponseStatus(HttpStatus.BAD_REQUEST)
-  @ExceptionHandler(HttpMessageNotReadableException.class)
-  public ApiResponse<ApiErrorResponseBody> handleHttpMessageNotReadableException(
-      HttpMessageNotReadableException ex) {
-    logError(ex);
-    String errorMessage = translator.generateMessage(ex.getClass().getName());
+    @ResponseBody
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ApiResponse<ApiErrorResponseBody> handleHttpMessageNotReadableException(HttpMessageNotReadableException ex) {
+        logError(ex);
+        String errorMessage = translator.generateMessage(ex.getClass().getName());
 
-    return error(HttpStatus.BAD_REQUEST, errorMessage, ex);
-  }
+        return error(HttpStatus.BAD_REQUEST, errorMessage, ex);
+    }
 
-  // endregion Spring exception handlers
+    // endregion Spring exception handlers
 
-  // region Firebase exception handlers
+    // region Firebase exception handlers
 
-  @ResponseBody
-  @ResponseStatus(HttpStatus.BAD_REQUEST)
-  @ExceptionHandler(FirebaseAuthException.class)
-  public ApiResponse<ApiErrorResponseBody> handleFirebaseAuthException(FirebaseAuthException ex) {
-    logError(ex);
-    String errorMessage = translator.generateMessage(ex.getClass().getName());
+    @ResponseBody
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @ExceptionHandler(FirebaseAuthException.class)
+    public ApiResponse<ApiErrorResponseBody> handleFirebaseAuthException(FirebaseAuthException ex) {
+        logError(ex);
+        String errorMessage = translator.generateMessage(ex.getClass().getName());
 
-    return error(HttpStatus.BAD_REQUEST, errorMessage, ex);
-  }
+        return error(HttpStatus.BAD_REQUEST, errorMessage, ex);
+    }
 
-  // endregion Firebase exception handlers
+    // endregion Firebase exception handlers
 }

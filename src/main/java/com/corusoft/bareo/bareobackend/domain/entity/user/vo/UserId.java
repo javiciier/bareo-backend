@@ -12,16 +12,16 @@ import com.corusoft.bareo.bareobackend.shared.ValueObject;
 
 public record UserId(String value) implements ValueObject<String> {
 
-  public UserId {
-    Objects.requireNonNull(value, "User ID cannot be null");
+    public UserId {
+        Objects.requireNonNull(value, "User ID cannot be null");
 
-    if (value.strip().isBlank()) {
-      throw new IllegalArgumentException("User ID cannot be blank");
+        if (value.strip().isBlank()) {
+            throw new IllegalArgumentException("User ID cannot be blank");
+        }
     }
-  }
 
-  @Override
-  public String toString() {
-    return ValueObject.asString(this);
-  }
+    @Override
+    public String toString() {
+        return ValueObject.asString(this);
+    }
 }

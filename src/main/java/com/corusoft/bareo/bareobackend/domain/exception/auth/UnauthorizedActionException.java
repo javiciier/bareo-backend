@@ -10,7 +10,7 @@ import com.corusoft.bareo.bareobackend.domain.exception.DomainException;
 
 public class UnauthorizedActionException extends DomainException {
 
-  public UnauthorizedActionException() {
-    super(UnauthorizedActionException.class);
-  }
+    public UnauthorizedActionException() {
+        super(UnauthorizedActionException.class);
+    }
 }

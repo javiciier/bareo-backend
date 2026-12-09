@@ -35,82 +35,80 @@ import org.springframework.core.io.ResourceLoader;
 @Configuration
 public class FirebaseConfiguration {
 
-  private static final String FIREBASE_CREDENTIALS_FILE_NAME = "firebase.json";
+    private static final String FIREBASE_CREDENTIALS_FILE_NAME = "firebase.json";
 
-  private final ResourceLoader resourceLoader;
+    private final ResourceLoader resourceLoader;
 
-  @Value("${spring.application.name}")
-  private String APPLICATION_NAME;
+    @Value("${spring.application.name}")
+    private String APPLICATION_NAME;
 
-  public FirebaseConfiguration(ResourceLoader resourceLoader) {
-    this.resourceLoader = resourceLoader;
-  }
-
-  private FileInputStream readFirebaseCredentials() {
-    try {
-      File credentialsFile = new File("firebase.json");
-      Resource firebaseJsonResource =
-          resourceLoader.getResource("file:" + FIREBASE_CREDENTIALS_FILE_NAME);
-      if (!firebaseJsonResource.exists()) {
-        throw new FileNotFoundException(FIREBASE_CREDENTIALS_FILE_NAME);
-      }
-
-      return new FileInputStream(credentialsFile);
-    } catch (FileNotFoundException e) {
-      logger.error("Could not read Firebase credentials file");
-      throw new RuntimeException(e);
-    }
-  }
-
-  @Bean
-  public FirebaseApp firebaseApp() throws IOException {
-    FirebaseOptions.Builder firebaseOptionsBuilder = FirebaseOptions.builder();
-
-    Optional<FirebaseApp> existingApp =
-        FirebaseApp.getApps().stream()
-            .filter(app -> app.getName().equals(APPLICATION_NAME))
-            .findFirst();
-    if (existingApp.isPresent()) {
-      logger.debug("Firebase App '{}' already initialized.", APPLICATION_NAME);
-      return existingApp.get();
+    public FirebaseConfiguration(ResourceLoader resourceLoader) {
+        this.resourceLoader = resourceLoader;
     }
 
-    // Initialize app
-    try (FileInputStream stream = readFirebaseCredentials()) {
-      firebaseOptionsBuilder.setCredentials(GoogleCredentials.fromStream(stream));
+    private FileInputStream readFirebaseCredentials() {
+        try {
+            File credentialsFile = new File("firebase.json");
+            Resource firebaseJsonResource = resourceLoader.getResource("file:" + FIREBASE_CREDENTIALS_FILE_NAME);
+            if (!firebaseJsonResource.exists()) {
+                throw new FileNotFoundException(FIREBASE_CREDENTIALS_FILE_NAME);
+            }
+
+            return new FileInputStream(credentialsFile);
+        } catch (FileNotFoundException e) {
+            logger.error("Could not read Firebase credentials file");
+            throw new RuntimeException(e);
+        }
     }
 
-    FirebaseOptions firebaseOptions = firebaseOptionsBuilder.build();
-    FirebaseApp initializedApp = FirebaseApp.initializeApp(firebaseOptions, APPLICATION_NAME);
-    logger.debug("Firebase App '{}' initialized", initializedApp.getName());
+    @Bean
+    public FirebaseApp firebaseApp() throws IOException {
+        FirebaseOptions.Builder firebaseOptionsBuilder = FirebaseOptions.builder();
 
-    return initializedApp;
-  }
+        Optional<FirebaseApp> existingApp = FirebaseApp.getApps().stream()
+                .filter(app -> app.getName().equals(APPLICATION_NAME))
+                .findFirst();
+        if (existingApp.isPresent()) {
+            logger.debug("Firebase App '{}' already initialized.", APPLICATION_NAME);
+            return existingApp.get();
+        }
 
-  /** Initialize the {@link FirebaseAuth}. */
-  @Bean
-  public FirebaseAuth firebaseAuth(FirebaseApp firebaseApp) {
-    FirebaseAuth firebaseAuth = FirebaseAuth.getInstance(firebaseApp);
-    logger.debug("Firebase Auth for application '{}' initialized", firebaseApp.getName());
+        // Initialize app
+        try (FileInputStream stream = readFirebaseCredentials()) {
+            firebaseOptionsBuilder.setCredentials(GoogleCredentials.fromStream(stream));
+        }
 
-    return firebaseAuth;
-  }
+        FirebaseOptions firebaseOptions = firebaseOptionsBuilder.build();
+        FirebaseApp initializedApp = FirebaseApp.initializeApp(firebaseOptions, APPLICATION_NAME);
+        logger.debug("Firebase App '{}' initialized", initializedApp.getName());
 
-  /** Initialize the {@link Firestore} database. */
-  @Bean
-  public Firestore firestore(FirebaseApp firebaseApp) {
-    Firestore firestore = FirestoreClient.getFirestore(firebaseApp);
-    logger.debug("Firebase Firestore for application '{}' initialized", firebaseApp.getName());
+        return initializedApp;
+    }
 
-    return firestore;
-  }
+    /** Initialize the {@link FirebaseAuth}. */
+    @Bean
+    public FirebaseAuth firebaseAuth(FirebaseApp firebaseApp) {
+        FirebaseAuth firebaseAuth = FirebaseAuth.getInstance(firebaseApp);
+        logger.debug("Firebase Auth for application '{}' initialized", firebaseApp.getName());
 
-  /** Initialize the {@link StorageClient} */
-  @Bean
-  public StorageClient storageClient(FirebaseApp firebaseApp) {
-    StorageClient client = StorageClient.getInstance(firebaseApp);
-    logger.debug("Firebase Storage client for application '{}' initialized", firebaseApp.getName());
+        return firebaseAuth;
+    }
 
-    return client;
-  }
+    /** Initialize the {@link Firestore} database. */
+    @Bean
+    public Firestore firestore(FirebaseApp firebaseApp) {
+        Firestore firestore = FirestoreClient.getFirestore(firebaseApp);
+        logger.debug("Firebase Firestore for application '{}' initialized", firebaseApp.getName());
+
+        return firestore;
+    }
+
+    /** Initialize the {@link StorageClient} */
+    @Bean
+    public StorageClient storageClient(FirebaseApp firebaseApp) {
+        StorageClient client = StorageClient.getInstance(firebaseApp);
+        logger.debug("Firebase Storage client for application '{}' initialized", firebaseApp.getName());
+
+        return client;
+    }
 }

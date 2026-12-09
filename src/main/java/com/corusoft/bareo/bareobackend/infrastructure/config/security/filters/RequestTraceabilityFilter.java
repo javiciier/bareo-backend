@@ -26,39 +26,39 @@ import static java.util.Objects.isNull;
 @Component
 public class RequestTraceabilityFilter extends OncePerRequestFilter {
 
-  public static final String USER_ID_LOG_KEY = USER_ID_REQUEST_ATTRIBUTE;
-  public static final String USER_ID_DEFAULT_LOG_VALUE = "ANONYMOUS";
+    public static final String USER_ID_LOG_KEY = USER_ID_REQUEST_ATTRIBUTE;
+    public static final String USER_ID_DEFAULT_LOG_VALUE = "ANONYMOUS";
 
-  public static final String REQUEST_ID_LOG_KEY = "requestId";
-  public static final String REQUEST_ID_DEFAULT_LOG_VALUE = "0";
+    public static final String REQUEST_ID_LOG_KEY = "requestId";
+    public static final String REQUEST_ID_DEFAULT_LOG_VALUE = "0";
 
-  @Override
-  protected void doFilterInternal(
-      @NonNull HttpServletRequest request,
-      @NonNull HttpServletResponse response,
-      @NonNull FilterChain filterChain)
-      throws ServletException, IOException {
-    Object requestUserId = request.getAttribute(USER_ID_REQUEST_ATTRIBUTE);
-    Object requestId = request.getHeader(X_REQUEST_ID_HEADER_NAME);
+    @Override
+    protected void doFilterInternal(
+            @NonNull HttpServletRequest request,
+            @NonNull HttpServletResponse response,
+            @NonNull FilterChain filterChain)
+            throws ServletException, IOException {
+        Object requestUserId = request.getAttribute(USER_ID_REQUEST_ATTRIBUTE);
+        Object requestId = request.getHeader(X_REQUEST_ID_HEADER_NAME);
 
-    try {
-      if (isNull(requestUserId)) {
-        ThreadContext.put(USER_ID_LOG_KEY, USER_ID_DEFAULT_LOG_VALUE);
-      } else {
-        ThreadContext.put(USER_ID_LOG_KEY, requestUserId.toString());
-      }
-      if (isNull(requestId)) {
-        ThreadContext.put(REQUEST_ID_LOG_KEY, REQUEST_ID_DEFAULT_LOG_VALUE);
-      } else {
-        ThreadContext.put(REQUEST_ID_LOG_KEY, requestId.toString());
-      }
+        try {
+            if (isNull(requestUserId)) {
+                ThreadContext.put(USER_ID_LOG_KEY, USER_ID_DEFAULT_LOG_VALUE);
+            } else {
+                ThreadContext.put(USER_ID_LOG_KEY, requestUserId.toString());
+            }
+            if (isNull(requestId)) {
+                ThreadContext.put(REQUEST_ID_LOG_KEY, REQUEST_ID_DEFAULT_LOG_VALUE);
+            } else {
+                ThreadContext.put(REQUEST_ID_LOG_KEY, requestId.toString());
+            }
 
-      // Continue filtering requests
-      filterChain.doFilter(request, response);
-    } finally {
-      // Clear keys from context to avoid leaks
-      ThreadContext.remove(USER_ID_LOG_KEY);
-      ThreadContext.remove(REQUEST_ID_LOG_KEY);
+            // Continue filtering requests
+            filterChain.doFilter(request, response);
+        } finally {
+            // Clear keys from context to avoid leaks
+            ThreadContext.remove(USER_ID_LOG_KEY);
+            ThreadContext.remove(REQUEST_ID_LOG_KEY);
+        }
     }
-  }
 }

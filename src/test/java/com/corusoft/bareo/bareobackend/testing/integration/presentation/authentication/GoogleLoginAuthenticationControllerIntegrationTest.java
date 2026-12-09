@@ -12,7 +12,7 @@ import com.corusoft.bareo.bareobackend.presentation.api.ApiResponse;
 import com.corusoft.bareo.bareobackend.presentation.dto.auth.request.GoogleLoginRequest;
 import com.corusoft.bareo.bareobackend.presentation.dto.auth.response.AuthenticatedUserResponse;
 import com.corusoft.bareo.bareobackend.presentation.dto.user.response.UserSummaryResponse;
-import com.corusoft.bareo.bareobackend.testing.config.annotation.EndToEndIntegrationTest;
+import com.corusoft.bareo.bareobackend.testing.config.annotation.integration.E2EIntegrationTest;
 import com.corusoft.bareo.bareobackend.testing.dataset.TestUserDataset;
 import com.corusoft.bareo.bareobackend.testing.integration.util.client.TestRestClient;
 import com.corusoft.bareo.bareobackend.testing.integration.util.client.TestRestClientBuilder;
@@ -35,48 +35,50 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 
-@EndToEndIntegrationTest
+@E2EIntegrationTest
 public class GoogleLoginAuthenticationControllerIntegrationTest {
-  private static final String ENDPOINT = "/v1/auth/google";
-  private final User testUser = TestUserDataset.getTestUser();
+    private static final String ENDPOINT = "/v1/auth/google";
+    private final User testUser = TestUserDataset.getTestUser();
 
-  @Autowired private TestRestClientBuilder testRestClientBuilder;
-  @MockitoBean private FirebaseService firebaseService;
+    @Autowired
+    private TestRestClientBuilder testRestClientBuilder;
 
-  @Test
-  void when_googleLogin_then_ok() {
-    // Arrange
-    FirebaseToken firebaseToken = FirebaseAuthMock.mockFirebaseToken(testUser);
-    UserRecord userRecord = FirebaseAuthMock.mockUserRecord(testUser);
-    when(firebaseService.verifyToken(RAW_JWT_TOKEN)).thenReturn(firebaseToken);
-    when(firebaseService.getUser(testUser.getId())).thenReturn(userRecord);
+    @MockitoBean
+    private FirebaseService firebaseService;
 
-    // Act
-    TestRestClient testClient = testRestClientBuilder.build();
-    GoogleLoginRequest requestBody = new GoogleLoginRequest(RAW_JWT_TOKEN);
-    ResponseSpec controllerResponse = testClient.post(ENDPOINT, requestBody);
-    ApiResponse<AuthenticatedUserResponse> apiResponse =
-        controllerResponse
-            .expectStatus()
-            .isCreated()
-            .expectBody(new ParameterizedTypeReference<ApiResponse<AuthenticatedUserResponse>>() {})
-            .returnResult()
-            .getResponseBody();
+    @Test
+    void when_googleLogin_then_ok() {
+        // Arrange
+        FirebaseToken firebaseToken = FirebaseAuthMock.mockFirebaseToken(testUser);
+        UserRecord userRecord = FirebaseAuthMock.mockUserRecord(testUser);
+        when(firebaseService.verifyToken(RAW_JWT_TOKEN)).thenReturn(firebaseToken);
+        when(firebaseService.getUser(testUser.getId())).thenReturn(userRecord);
 
-    // Assert
-    assertAll(
-        () -> assertNotNull(apiResponse),
-        () -> assertTrue(apiResponse.success()),
-        () -> assertNotNull(apiResponse.data()));
-    AuthenticatedUserResponse authenticatedUser = apiResponse.data();
-    UserSummaryResponse userSummary = authenticatedUser.userSummary();
-    assertAll(
-        () -> assertNotNull(authenticatedUser.token()),
-        () -> assertEquals(authenticatedUser.token(), RAW_JWT_TOKEN),
-        () -> assertNotNull(authenticatedUser.userSummary()),
-        () -> assertEquals(userSummary.id(), testUser.getId().value()),
-        () -> assertEquals(userSummary.avatarUrl(), testUser.getAvatar().toString()),
-        () -> assertNull(userSummary.city()),
-        () -> assertNull(userSummary.username()));
-  }
+        // Act
+        TestRestClient testClient = testRestClientBuilder.build();
+        GoogleLoginRequest requestBody = new GoogleLoginRequest(RAW_JWT_TOKEN);
+        ResponseSpec controllerResponse = testClient.post(ENDPOINT, requestBody);
+        ApiResponse<AuthenticatedUserResponse> apiResponse = controllerResponse
+                .expectStatus()
+                .isCreated()
+                .expectBody(new ParameterizedTypeReference<ApiResponse<AuthenticatedUserResponse>>() {})
+                .returnResult()
+                .getResponseBody();
+
+        // Assert
+        assertAll(
+                () -> assertNotNull(apiResponse),
+                () -> assertTrue(apiResponse.success()),
+                () -> assertNotNull(apiResponse.data()));
+        AuthenticatedUserResponse authenticatedUser = apiResponse.data();
+        UserSummaryResponse userSummary = authenticatedUser.userSummary();
+        assertAll(
+                () -> assertNotNull(authenticatedUser.token()),
+                () -> assertEquals(authenticatedUser.token(), RAW_JWT_TOKEN),
+                () -> assertNotNull(authenticatedUser.userSummary()),
+                () -> assertEquals(userSummary.id(), testUser.getId().value()),
+                () -> assertEquals(userSummary.avatarUrl(), testUser.getAvatar().toString()),
+                () -> assertNull(userSummary.city()),
+                () -> assertNull(userSummary.username()));
+    }
 }

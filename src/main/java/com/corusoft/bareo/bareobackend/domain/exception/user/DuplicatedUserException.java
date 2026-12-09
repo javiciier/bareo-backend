@@ -11,7 +11,7 @@ import com.corusoft.bareo.bareobackend.domain.exception.DomainException;
 
 public class DuplicatedUserException extends DomainException {
 
-  public DuplicatedUserException(UserId userId) {
-    super(DuplicatedUserException.class, userId);
-  }
+    public DuplicatedUserException(UserId userId) {
+        super(DuplicatedUserException.class, userId);
+    }
 }

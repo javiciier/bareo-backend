@@ -29,65 +29,63 @@ import static com.corusoft.bareo.bareobackend.infrastructure.config.security.Tok
 @Slf4j
 public class GoogleLoginUseCase {
 
-  public static final Map<String, Object> DEFAULT_NEW_USER_CLAIMS =
-      Map.of(ROLE_CLAIM.getClaimName(), ROLE_BASIC.name());
+    public static final Map<String, Object> DEFAULT_NEW_USER_CLAIMS =
+            Map.of(ROLE_CLAIM.getClaimName(), ROLE_BASIC.name());
 
-  private final AuthenticationService authenticationService;
-  private final UserService userService;
-  private final FirebaseService firebaseService;
+    private final AuthenticationService authenticationService;
+    private final UserService userService;
+    private final FirebaseService firebaseService;
 
-  public GoogleLoginUseCase(
-      AuthenticationService authenticationService,
-      UserService userService,
-      FirebaseService firebaseService) {
-    this.authenticationService = authenticationService;
-    this.userService = userService;
-    this.firebaseService = firebaseService;
-  }
-
-  public GoogleLoginUseCaseResult execute(GoogleLoginUseCaseCommand command) {
-    logger.trace("Executing {}", getClass().getSimpleName());
-
-    User authenticatedUser = authenticateToken(command);
-    UserId userId = authenticatedUser.getId();
-    try {
-      assignClaims(userId, DEFAULT_NEW_USER_CLAIMS);
-      authenticatedUser = persistUser(authenticatedUser);
-    } catch (Exception e) {
-      userService.deleteUser(userId);
-      firebaseService.removeUser(userId);
-      throw e;
+    public GoogleLoginUseCase(
+            AuthenticationService authenticationService, UserService userService, FirebaseService firebaseService) {
+        this.authenticationService = authenticationService;
+        this.userService = userService;
+        this.firebaseService = firebaseService;
     }
 
-    GoogleLoginUseCaseResult result = new GoogleLoginUseCaseResult(authenticatedUser);
-    logger.trace("Executed {}", getClass().getSimpleName());
+    public GoogleLoginUseCaseResult execute(GoogleLoginUseCaseCommand command) {
+        logger.trace("Executing {}", getClass().getSimpleName());
 
-    return result;
-  }
+        User authenticatedUser = authenticateToken(command);
+        UserId userId = authenticatedUser.getId();
+        try {
+            assignClaims(userId, DEFAULT_NEW_USER_CLAIMS);
+            authenticatedUser = persistUser(authenticatedUser);
+        } catch (Exception e) {
+            userService.deleteUser(userId);
+            firebaseService.removeUser(userId);
+            throw e;
+        }
 
-  private User authenticateToken(GoogleLoginUseCaseCommand command)
-      throws IllegalArgumentException, ExpiredTokenException, InvalidTokenException {
-    try {
-      return authenticationService.authenticateUserWithToken(command.token());
-    } catch (IllegalArgumentException | ExpiredTokenException | InvalidTokenException e) {
-      logger.error("Cannot authenticate user with token", e);
-      throw e;
-    }
-  }
+        GoogleLoginUseCaseResult result = new GoogleLoginUseCaseResult(authenticatedUser);
+        logger.trace("Executed {}", getClass().getSimpleName());
 
-  private void assignClaims(UserId userId, Map<String, Object> defaultClaims) {
-    Map<String, Object> currentClaims = firebaseService.getClaimsForUser(userId);
-    if (!currentClaims.containsValue(defaultClaims)) {
-      firebaseService.assignClaimsToUser(userId, defaultClaims);
-    }
-  }
-
-  private User persistUser(User authenticatedUser) {
-    // If already exists, return it
-    if (userService.existsById(authenticatedUser.getId())) {
-      return userService.findById(authenticatedUser.getId());
+        return result;
     }
 
-    return userService.saveUser(authenticatedUser);
-  }
+    private User authenticateToken(GoogleLoginUseCaseCommand command)
+            throws IllegalArgumentException, ExpiredTokenException, InvalidTokenException {
+        try {
+            return authenticationService.authenticateUserWithToken(command.token());
+        } catch (IllegalArgumentException | ExpiredTokenException | InvalidTokenException e) {
+            logger.error("Cannot authenticate user with token", e);
+            throw e;
+        }
+    }
+
+    private void assignClaims(UserId userId, Map<String, Object> defaultClaims) {
+        Map<String, Object> currentClaims = firebaseService.getClaimsForUser(userId);
+        if (!currentClaims.containsValue(defaultClaims)) {
+            firebaseService.assignClaimsToUser(userId, defaultClaims);
+        }
+    }
+
+    private User persistUser(User authenticatedUser) {
+        // If already exists, return it
+        if (userService.existsById(authenticatedUser.getId())) {
+            return userService.findById(authenticatedUser.getId());
+        }
+
+        return userService.saveUser(authenticatedUser);
+    }
 }

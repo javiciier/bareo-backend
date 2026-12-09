@@ -20,42 +20,42 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class UserService {
 
-  private final UserRepository userRepository;
+    private final UserRepository userRepository;
 
-  public UserService(UserRepository userRepository) {
-    this.userRepository = userRepository;
-  }
-
-  @Transactional(readOnly = true)
-  public User findById(UserId userId) throws UserNotFoundException {
-    logger.trace("Finding user with id '{}'", userId.value());
-    return userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException(userId));
-  }
-
-  @Transactional(readOnly = true)
-  public boolean existsById(UserId userId) {
-    try {
-      findById(userId);
-    } catch (UserNotFoundException e) {
-      return false;
+    public UserService(UserRepository userRepository) {
+        this.userRepository = userRepository;
     }
 
-    return true;
-  }
-
-  @Transactional()
-  public User saveUser(User user) {
-    logger.trace("Saving user with id '{}'", user.getId());
-    return userRepository.save(user);
-  }
-
-  @Transactional()
-  public void deleteUser(UserId userId) throws IllegalArgumentException {
-    if (!existsById(userId)) {
-      throw new UserNotFoundException(userId);
+    @Transactional(readOnly = true)
+    public User findById(UserId userId) throws UserNotFoundException {
+        logger.trace("Finding user with id '{}'", userId.value());
+        return userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException(userId));
     }
 
-    logger.trace("Deleting user with id '{}'", userId);
-    userRepository.delete(userId);
-  }
+    @Transactional(readOnly = true)
+    public boolean existsById(UserId userId) {
+        try {
+            findById(userId);
+        } catch (UserNotFoundException e) {
+            return false;
+        }
+
+        return true;
+    }
+
+    @Transactional()
+    public User saveUser(User user) {
+        logger.trace("Saving user with id '{}'", user.getId());
+        return userRepository.save(user);
+    }
+
+    @Transactional()
+    public void deleteUser(UserId userId) throws IllegalArgumentException {
+        if (!existsById(userId)) {
+            throw new UserNotFoundException(userId);
+        }
+
+        logger.trace("Deleting user with id '{}'", userId);
+        userRepository.delete(userId);
+    }
 }

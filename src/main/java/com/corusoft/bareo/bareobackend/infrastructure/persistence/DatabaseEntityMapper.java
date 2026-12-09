@@ -10,11 +10,11 @@ import java.util.function.Function;
 
 public interface DatabaseEntityMapper<DOMAIN, ENTITY> {
 
-  DOMAIN mapToDomain(ENTITY entity);
+    DOMAIN mapToDomain(ENTITY entity);
 
-  ENTITY mapToDatabase(DOMAIN domain);
+    ENTITY mapToDatabase(DOMAIN domain);
 
-  default <T, R> R nullable(T source, Function<T, R> getter) {
-    return source != null ? getter.apply(source) : null;
-  }
+    default <T, R> R nullable(T source, Function<T, R> getter) {
+        return source != null ? getter.apply(source) : null;
+    }
 }

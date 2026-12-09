@@ -13,30 +13,30 @@ import com.corusoft.bareo.bareobackend.shared.ValueObject;
 
 public record UserAvatarVO(URI value) implements ValueObject<URI> {
 
-  public UserAvatarVO {
-    Objects.requireNonNull(value, "Avatar URL cannot be null");
+    public UserAvatarVO {
+        Objects.requireNonNull(value, "Avatar URL cannot be null");
 
-    if (value.toString().isBlank()) {
-      throw new IllegalArgumentException("Avatar URL cannot be blank");
-    }
-  }
-
-  public static UserAvatarVO of(String value) {
-    Objects.requireNonNull(value, "Avatar URL cannot be null");
-
-    if (value.isBlank()) {
-      throw new IllegalArgumentException("Avatar URL cannot be blank");
+        if (value.toString().isBlank()) {
+            throw new IllegalArgumentException("Avatar URL cannot be blank");
+        }
     }
 
-    try {
-      return new UserAvatarVO(URI.create(value.trim()));
-    } catch (IllegalArgumentException e) {
-      throw new IllegalArgumentException("Avatar URL is invalid: " + value);
-    }
-  }
+    public static UserAvatarVO of(String value) {
+        Objects.requireNonNull(value, "Avatar URL cannot be null");
 
-  @Override
-  public String toString() {
-    return ValueObject.asString(this);
-  }
+        if (value.isBlank()) {
+            throw new IllegalArgumentException("Avatar URL cannot be blank");
+        }
+
+        try {
+            return new UserAvatarVO(URI.create(value.trim()));
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Avatar URL is invalid: " + value);
+        }
+    }
+
+    @Override
+    public String toString() {
+        return ValueObject.asString(this);
+    }
 }

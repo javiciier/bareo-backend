@@ -12,35 +12,38 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 
 import static com.fasterxml.jackson.annotation.JsonInclude.Include.NON_ABSENT;
 
-public record ApiResponse<T>(boolean success, Instant timestamp, @JsonInclude(NON_ABSENT) T data) {
+public record ApiResponse<T>(
+        boolean success,
+        Instant timestamp,
+        @JsonInclude(NON_ABSENT) T data) {
 
-  public static <T> Builder<T> builder() {
-    return new Builder<>();
-  }
-
-  public static class Builder<T> {
-
-    private boolean success;
-    private Instant timestamp;
-    private T data;
-
-    public Builder<T> success(boolean success) {
-      this.success = success;
-      return this;
+    public static <T> Builder<T> builder() {
+        return new Builder<>();
     }
 
-    public Builder<T> timestamp(Instant timestamp) {
-      this.timestamp = timestamp;
-      return this;
-    }
+    public static class Builder<T> {
 
-    public Builder<T> data(T data) {
-      this.data = data;
-      return this;
-    }
+        private boolean success;
+        private Instant timestamp;
+        private T data;
 
-    public ApiResponse<T> build() {
-      return new ApiResponse<>(success, timestamp, data);
+        public Builder<T> success(boolean success) {
+            this.success = success;
+            return this;
+        }
+
+        public Builder<T> timestamp(Instant timestamp) {
+            this.timestamp = timestamp;
+            return this;
+        }
+
+        public Builder<T> data(T data) {
+            this.data = data;
+            return this;
+        }
+
+        public ApiResponse<T> build() {
+            return new ApiResponse<>(success, timestamp, data);
+        }
     }
-  }
 }

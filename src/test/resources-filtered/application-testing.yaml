@@ -27,8 +27,7 @@ spring:
     init:
       mode: always
       schema-locations:
-        - classpath:postgis/init-db/01-schemas.sql
-        - classpath:postgis/init-db/02-tables.sql
+        - classpath:postgis/schemas/01-tables.sql
 
 logging:
   config: 'classpath:log4j2-test.xml'

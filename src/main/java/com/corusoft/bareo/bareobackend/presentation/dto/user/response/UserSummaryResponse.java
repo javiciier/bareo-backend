@@ -14,7 +14,7 @@ import static com.fasterxml.jackson.annotation.JsonInclude.Include.NON_ABSENT;
 
 @Builder
 public record UserSummaryResponse(
-    String id,
-    @JsonInclude(NON_ABSENT) String username,
-    @JsonInclude(NON_ABSENT) String avatarUrl,
-    @JsonInclude(NON_ABSENT) String city) {}
+        String id,
+        @JsonInclude(NON_ABSENT) String username,
+        @JsonInclude(NON_ABSENT) String avatarUrl,
+        @JsonInclude(NON_ABSENT) String city) {}

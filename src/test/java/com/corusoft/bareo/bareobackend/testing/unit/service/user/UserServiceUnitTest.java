@@ -13,7 +13,7 @@ import com.corusoft.bareo.bareobackend.domain.entity.user.User;
 import com.corusoft.bareo.bareobackend.domain.entity.user.vo.UserId;
 import com.corusoft.bareo.bareobackend.domain.exception.user.UserNotFoundException;
 import com.corusoft.bareo.bareobackend.domain.repository.UserRepository;
-import com.corusoft.bareo.bareobackend.testing.config.annotation.UnitTest;
+import com.corusoft.bareo.bareobackend.testing.config.annotation.unit.ServiceUnitTest;
 import com.corusoft.bareo.bareobackend.testing.dataset.TestUserDataset;
 
 import org.junit.jupiter.api.AfterEach;
@@ -33,133 +33,134 @@ import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.when;
 
-@UnitTest
+@ServiceUnitTest
 public class UserServiceUnitTest {
-  private final User testUser = TestUserDataset.getTestUser();
+    private final User testUser = TestUserDataset.getTestUser();
 
-  @Mock private UserRepository userRepository;
+    @Mock
+    private UserRepository userRepository;
 
-  @AfterEach
-  public void resetMocks() {
-    reset(userRepository);
-  }
-
-  @Nested
-  class FindById {
-    UserId testUserId = testUser.getId();
-
-    @Test
-    void when_findById_then_ok() {
-      // Arrange
-      when(userRepository.findById(testUserId)).thenReturn(Optional.of(testUser));
-
-      // Act
-      UserService userService = new UserService(userRepository);
-      User result = userService.findById(testUserId);
-
-      // Assert
-      assertAll(() -> assertNotNull(result), () -> assertEquals(testUser, result));
+    @AfterEach
+    public void resetMocks() {
+        reset(userRepository);
     }
 
-    @Test
-    void when_findById_nonExistentUser__then_fail() {
-      // Arrange
-      when(userRepository.findById(testUserId)).thenReturn(Optional.empty());
+    @Nested
+    class FindById {
+        UserId testUserId = testUser.getId();
 
-      // Act
-      UserService userService = new UserService(userRepository);
+        @Test
+        void when_findById_then_ok() {
+            // Arrange
+            when(userRepository.findById(testUserId)).thenReturn(Optional.of(testUser));
 
-      // Assert
-      assertThrows(UserNotFoundException.class, () -> userService.findById(testUserId));
-    }
-  }
+            // Act
+            UserService userService = new UserService(userRepository);
+            User result = userService.findById(testUserId);
 
-  @Nested
-  class ExistsById {
-    UserId testUserId = new UserId(RAW_DEFAULT_USER_ID);
+            // Assert
+            assertAll(() -> assertNotNull(result), () -> assertEquals(testUser, result));
+        }
 
-    @Test
-    void when_existsById_then_ok() {
-      // Arrange
-      when(userRepository.findById(testUserId)).thenReturn(Optional.of(testUser));
+        @Test
+        void when_findById_nonExistentUser__then_fail() {
+            // Arrange
+            when(userRepository.findById(testUserId)).thenReturn(Optional.empty());
 
-      // Act
-      UserService userService = new UserService(userRepository);
-      boolean result = userService.existsById(testUserId);
+            // Act
+            UserService userService = new UserService(userRepository);
 
-      // Assert
-      assertAll(() -> assertTrue(result));
-    }
-
-    @Test
-    void when_existsById_nonExistentUser__then_fail() {
-      // Arrange
-      when(userRepository.findById(testUserId)).thenReturn(Optional.empty());
-
-      // Act
-      UserService userService = new UserService(userRepository);
-
-      // Assert
-      assertFalse(userService.existsById(testUserId));
-    }
-  }
-
-  @Nested
-  class SaveUser {
-
-    @Test
-    void when_saveUser_then_ok() {
-      // Arrange
-      when(userRepository.save(testUser)).thenReturn(testUser);
-
-      // Act
-      UserService userService = new UserService(userRepository);
-      User savedUser = userService.saveUser(testUser);
-
-      // Assert
-      assertAll(() -> assertNotNull(savedUser), () -> assertEquals(testUser, savedUser));
+            // Assert
+            assertThrows(UserNotFoundException.class, () -> userService.findById(testUserId));
+        }
     }
 
-    @Test
-    void when_saveUser_and_alreadyExists__then_ok() {
-      // Arrange
-      when(userRepository.save(testUser)).thenReturn(testUser);
+    @Nested
+    class ExistsById {
+        UserId testUserId = new UserId(RAW_DEFAULT_USER_ID);
 
-      // Act
-      UserService userService = new UserService(userRepository);
-      userService.saveUser(testUser);
+        @Test
+        void when_existsById_then_ok() {
+            // Arrange
+            when(userRepository.findById(testUserId)).thenReturn(Optional.of(testUser));
 
-      // Assert
-      assertDoesNotThrow(() -> userService.saveUser(testUser));
+            // Act
+            UserService userService = new UserService(userRepository);
+            boolean result = userService.existsById(testUserId);
+
+            // Assert
+            assertAll(() -> assertTrue(result));
+        }
+
+        @Test
+        void when_existsById_nonExistentUser__then_fail() {
+            // Arrange
+            when(userRepository.findById(testUserId)).thenReturn(Optional.empty());
+
+            // Act
+            UserService userService = new UserService(userRepository);
+
+            // Assert
+            assertFalse(userService.existsById(testUserId));
+        }
     }
-  }
 
-  @Nested
-  class DeleteUser {
-    UserId testUserId = new UserId(RAW_DEFAULT_USER_ID);
+    @Nested
+    class SaveUser {
 
-    @Test
-    void when_deleteUser_then_ok() {
-      // Arrange
-      when(userRepository.findById(testUserId)).thenReturn(Optional.ofNullable(testUser));
-      doNothing().when(userRepository).delete(testUserId);
-      // Act
-      UserService userService = new UserService(userRepository);
+        @Test
+        void when_saveUser_then_ok() {
+            // Arrange
+            when(userRepository.save(testUser)).thenReturn(testUser);
 
-      // Assert
-      assertDoesNotThrow(() -> userService.deleteUser(testUserId));
+            // Act
+            UserService userService = new UserService(userRepository);
+            User savedUser = userService.saveUser(testUser);
+
+            // Assert
+            assertAll(() -> assertNotNull(savedUser), () -> assertEquals(testUser, savedUser));
+        }
+
+        @Test
+        void when_saveUser_and_alreadyExists__then_ok() {
+            // Arrange
+            when(userRepository.save(testUser)).thenReturn(testUser);
+
+            // Act
+            UserService userService = new UserService(userRepository);
+            userService.saveUser(testUser);
+
+            // Assert
+            assertDoesNotThrow(() -> userService.saveUser(testUser));
+        }
     }
 
-    @Test
-    void when_deleteUser_and_notExists__then_fail() {
-      // Arrange
-      when(userRepository.findById(testUserId)).thenReturn(Optional.empty());
+    @Nested
+    class DeleteUser {
+        UserId testUserId = new UserId(RAW_DEFAULT_USER_ID);
 
-      // Act
-      UserService userService = new UserService(userRepository);
+        @Test
+        void when_deleteUser_then_ok() {
+            // Arrange
+            when(userRepository.findById(testUserId)).thenReturn(Optional.ofNullable(testUser));
+            doNothing().when(userRepository).delete(testUserId);
+            // Act
+            UserService userService = new UserService(userRepository);
 
-      // Assert
-      assertThrows(UserNotFoundException.class, () -> userService.deleteUser(testUserId));
+            // Assert
+            assertDoesNotThrow(() -> userService.deleteUser(testUserId));
+        }
+
+        @Test
+        void when_deleteUser_and_notExists__then_fail() {
+            // Arrange
+            when(userRepository.findById(testUserId)).thenReturn(Optional.empty());
+
+            // Act
+            UserService userService = new UserService(userRepository);
+
+            // Assert
+            assertThrows(UserNotFoundException.class, () -> userService.deleteUser(testUserId));
+        }
     }
-  }
 }

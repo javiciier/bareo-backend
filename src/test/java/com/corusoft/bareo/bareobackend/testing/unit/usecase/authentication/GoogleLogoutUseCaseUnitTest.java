@@ -12,7 +12,7 @@ import com.corusoft.bareo.bareobackend.application.usecase.authentication.comman
 import com.corusoft.bareo.bareobackend.domain.entity.user.User;
 import com.corusoft.bareo.bareobackend.domain.entity.user.vo.UserId;
 import com.corusoft.bareo.bareobackend.domain.exception.auth.InvalidTokenException;
-import com.corusoft.bareo.bareobackend.testing.config.annotation.UnitTest;
+import com.corusoft.bareo.bareobackend.testing.config.annotation.unit.UseCaseUnitTest;
 import com.corusoft.bareo.bareobackend.testing.dataset.TestUserDataset;
 
 import org.junit.jupiter.api.AfterEach;
@@ -26,47 +26,46 @@ import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 
-@UnitTest
+@UseCaseUnitTest
 public class GoogleLogoutUseCaseUnitTest {
 
-  private final User testUser = TestUserDataset.getTestUser();
+    private final User testUser = TestUserDataset.getTestUser();
 
-  @Mock private AuthenticationService authServiceMock;
+    @Mock
+    private AuthenticationService authServiceMock;
 
-  private GoogleLogoutUseCase logoutUseCase;
+    private GoogleLogoutUseCase logoutUseCase;
 
-  @AfterEach
-  public void resetMocks() {
-    logoutUseCase = null;
-  }
+    @AfterEach
+    public void resetMocks() {
+        logoutUseCase = null;
+    }
 
-  @Test
-  public void when_logout_then_ok() {
-    // Arrange
-    doNothing().when(authServiceMock).revokeAuthentication(any(UserId.class));
+    @Test
+    public void when_logout_then_ok() {
+        // Arrange
+        doNothing().when(authServiceMock).revokeAuthentication(any(UserId.class));
 
-    // Act
-    GoogleLogoutUseCaseCommand command = new GoogleLogoutUseCaseCommand(testUser.getId());
-    logoutUseCase = new GoogleLogoutUseCase(authServiceMock);
+        // Act
+        GoogleLogoutUseCaseCommand command = new GoogleLogoutUseCaseCommand(testUser.getId());
+        logoutUseCase = new GoogleLogoutUseCase(authServiceMock);
 
-    // Assert
-    assertDoesNotThrow(() -> logoutUseCase.execute(command));
-    verify(authServiceMock).revokeAuthentication(testUser.getId());
-  }
+        // Assert
+        assertDoesNotThrow(() -> logoutUseCase.execute(command));
+        verify(authServiceMock).revokeAuthentication(testUser.getId());
+    }
 
-  @Test
-  public void when_logoutNonExistentUser_then_ok() {
-    // Arrange
-    doThrow(new InvalidTokenException())
-        .when(authServiceMock)
-        .revokeAuthentication(any(UserId.class));
+    @Test
+    public void when_logoutNonExistentUser_then_ok() {
+        // Arrange
+        doThrow(new InvalidTokenException()).when(authServiceMock).revokeAuthentication(any(UserId.class));
 
-    // Act
-    GoogleLogoutUseCaseCommand command = new GoogleLogoutUseCaseCommand(testUser.getId());
-    logoutUseCase = new GoogleLogoutUseCase(authServiceMock);
+        // Act
+        GoogleLogoutUseCaseCommand command = new GoogleLogoutUseCaseCommand(testUser.getId());
+        logoutUseCase = new GoogleLogoutUseCase(authServiceMock);
 
-    // Assert
-    assertThrows(InvalidTokenException.class, () -> logoutUseCase.execute(command));
-    verify(authServiceMock).revokeAuthentication(testUser.getId());
-  }
+        // Assert
+        assertThrows(InvalidTokenException.class, () -> logoutUseCase.execute(command));
+        verify(authServiceMock).revokeAuthentication(testUser.getId());
+    }
 }

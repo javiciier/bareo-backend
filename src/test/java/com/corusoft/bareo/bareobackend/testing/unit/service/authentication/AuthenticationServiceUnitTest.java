@@ -12,7 +12,7 @@ import com.corusoft.bareo.bareobackend.domain.entity.user.vo.UserId;
 import com.corusoft.bareo.bareobackend.domain.exception.auth.ExpiredTokenException;
 import com.corusoft.bareo.bareobackend.domain.exception.auth.InvalidTokenException;
 import com.corusoft.bareo.bareobackend.infrastructure.thirdparty.firebase.FirebaseService;
-import com.corusoft.bareo.bareobackend.testing.config.annotation.UnitTest;
+import com.corusoft.bareo.bareobackend.testing.config.annotation.unit.ServiceUnitTest;
 import com.corusoft.bareo.bareobackend.testing.dataset.TestUserDataset;
 import com.corusoft.bareo.bareobackend.testing.mocking.firebase.FirebaseAuthMock;
 
@@ -38,181 +38,178 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.when;
 
-@UnitTest
+@ServiceUnitTest
 public class AuthenticationServiceUnitTest {
-  private final User testUser = TestUserDataset.getTestUser();
+    private final User testUser = TestUserDataset.getTestUser();
 
-  @Mock private FirebaseService firebaseService;
-  private FirebaseAuth firebaseAuthMock;
+    @Mock
+    private FirebaseService firebaseService;
 
-  @BeforeAll
-  public void setUp() {
-    firebaseAuthMock = FirebaseAuthMock.initializeMock();
-  }
+    private FirebaseAuth firebaseAuthMock;
 
-  @AfterAll
-  public void tearDown() {
-    FirebaseAuthMock.resetMock();
-  }
-
-  @BeforeEach
-  public void mockDependencies() {
-    firebaseService = new FirebaseService(firebaseAuthMock);
-  }
-
-  @Nested
-  class AuthenticateUserWithToken {
-    UserId testUserId = testUser.getId();
-
-    @Test
-    void when_authenticateUserWithToken_then_ok() throws Exception {
-      // Arrange
-      FirebaseToken firebaseTokenMock = FirebaseAuthMock.mockFirebaseToken(testUser);
-      FirebaseAuthMock.mockVerifyIdToken(firebaseTokenMock);
-      UserRecord userRecordMock = FirebaseAuthMock.mockUserRecord(testUser);
-      when(firebaseService.getUser(testUserId)).thenReturn(userRecordMock);
-
-      // Act
-      AuthenticationService authService = new AuthenticationService(firebaseService);
-      User result = authService.authenticateUserWithToken(RAW_JWT_TOKEN);
-
-      // Assert
-      assertAll(() -> assertNotNull(result), () -> assertEquals(testUser, result));
+    @BeforeAll
+    public void setUp() {
+        firebaseAuthMock = FirebaseAuthMock.initializeMock();
     }
 
-    @Test
-    void when_authenticateUserWithToken_nonExistentUserInFirebase_then_fail() throws Exception {
-      // Arrange
-      FirebaseToken firebaseTokenMock = FirebaseAuthMock.mockFirebaseToken(testUser);
-      FirebaseAuthMock.mockVerifyIdToken(firebaseTokenMock);
-      when(firebaseService.getUser(testUserId)).thenReturn(null);
-
-      // Act
-      AuthenticationService authService = new AuthenticationService(firebaseService);
-      User result = authService.authenticateUserWithToken(RAW_JWT_TOKEN);
-
-      // Assert
-      assertAll(() -> assertNull(result));
+    @AfterAll
+    public void tearDown() {
+        FirebaseAuthMock.resetMock();
     }
 
-    @Test
-    void when_authenticateUserWithToken_nonRegisteredUserInFirebase_then_fail() throws Exception {
-      // Arrange
-      FirebaseAuthException firebaseAuthException =
-          FirebaseAuthMock.mockFirebaseAuthException(AuthErrorCode.USER_NOT_FOUND);
-      FirebaseAuthMock.mockVerifyIdToken(firebaseAuthException);
-
-      // Act
-      AuthenticationService authService = new AuthenticationService(firebaseService);
-
-      // Assert
-      assertThrows(
-          IllegalArgumentException.class,
-          () -> authService.authenticateUserWithToken(RAW_JWT_TOKEN));
+    @BeforeEach
+    public void mockDependencies() {
+        firebaseService = new FirebaseService(firebaseAuthMock);
     }
 
-    @Test
-    void when_authenticateUserWithToken_expiredToken_then_fail() throws Exception {
-      // Arrange
-      FirebaseAuthException firebaseAuthException =
-          FirebaseAuthMock.mockFirebaseAuthException(AuthErrorCode.EXPIRED_ID_TOKEN);
-      FirebaseAuthMock.mockVerifyIdToken(firebaseAuthException);
+    @Nested
+    class AuthenticateUserWithToken {
+        UserId testUserId = testUser.getId();
 
-      // Act
-      AuthenticationService authService = new AuthenticationService(firebaseService);
+        @Test
+        void when_authenticateUserWithToken_then_ok() throws Exception {
+            // Arrange
+            FirebaseToken firebaseTokenMock = FirebaseAuthMock.mockFirebaseToken(testUser);
+            FirebaseAuthMock.mockVerifyIdToken(firebaseTokenMock);
+            UserRecord userRecordMock = FirebaseAuthMock.mockUserRecord(testUser);
+            when(firebaseService.getUser(testUserId)).thenReturn(userRecordMock);
 
-      // Assert
-      assertThrows(
-          ExpiredTokenException.class, () -> authService.authenticateUserWithToken(RAW_JWT_TOKEN));
+            // Act
+            AuthenticationService authService = new AuthenticationService(firebaseService);
+            User result = authService.authenticateUserWithToken(RAW_JWT_TOKEN);
+
+            // Assert
+            assertAll(() -> assertNotNull(result), () -> assertEquals(testUser, result));
+        }
+
+        @Test
+        void when_authenticateUserWithToken_nonExistentUserInFirebase_then_fail() throws Exception {
+            // Arrange
+            FirebaseToken firebaseTokenMock = FirebaseAuthMock.mockFirebaseToken(testUser);
+            FirebaseAuthMock.mockVerifyIdToken(firebaseTokenMock);
+            when(firebaseService.getUser(testUserId)).thenReturn(null);
+
+            // Act
+            AuthenticationService authService = new AuthenticationService(firebaseService);
+            User result = authService.authenticateUserWithToken(RAW_JWT_TOKEN);
+
+            // Assert
+            assertAll(() -> assertNull(result));
+        }
+
+        @Test
+        void when_authenticateUserWithToken_nonRegisteredUserInFirebase_then_fail() throws Exception {
+            // Arrange
+            FirebaseAuthException firebaseAuthException =
+                    FirebaseAuthMock.mockFirebaseAuthException(AuthErrorCode.USER_NOT_FOUND);
+            FirebaseAuthMock.mockVerifyIdToken(firebaseAuthException);
+
+            // Act
+            AuthenticationService authService = new AuthenticationService(firebaseService);
+
+            // Assert
+            assertThrows(IllegalArgumentException.class, () -> authService.authenticateUserWithToken(RAW_JWT_TOKEN));
+        }
+
+        @Test
+        void when_authenticateUserWithToken_expiredToken_then_fail() throws Exception {
+            // Arrange
+            FirebaseAuthException firebaseAuthException =
+                    FirebaseAuthMock.mockFirebaseAuthException(AuthErrorCode.EXPIRED_ID_TOKEN);
+            FirebaseAuthMock.mockVerifyIdToken(firebaseAuthException);
+
+            // Act
+            AuthenticationService authService = new AuthenticationService(firebaseService);
+
+            // Assert
+            assertThrows(ExpiredTokenException.class, () -> authService.authenticateUserWithToken(RAW_JWT_TOKEN));
+        }
+
+        @Test
+        void when_authenticateUserWithToken_invalidToken_then_fail() throws Exception {
+            // Arrange
+            FirebaseAuthException firebaseAuthException =
+                    FirebaseAuthMock.mockFirebaseAuthException(AuthErrorCode.INVALID_ID_TOKEN);
+            FirebaseAuthMock.mockVerifyIdToken(firebaseAuthException);
+
+            // Act
+            AuthenticationService authService = new AuthenticationService(firebaseService);
+
+            // Assert
+            assertThrows(InvalidTokenException.class, () -> authService.authenticateUserWithToken(RAW_JWT_TOKEN));
+        }
+
+        @Test
+        void when_authenticateUserWithToken_revokedToken_then_fail() throws Exception {
+            // Arrange
+            FirebaseAuthException firebaseAuthException =
+                    FirebaseAuthMock.mockFirebaseAuthException(AuthErrorCode.REVOKED_ID_TOKEN);
+            FirebaseAuthMock.mockVerifyIdToken(firebaseAuthException);
+
+            // Act
+            AuthenticationService authService = new AuthenticationService(firebaseService);
+
+            // Assert
+            assertThrows(InvalidTokenException.class, () -> authService.authenticateUserWithToken(RAW_JWT_TOKEN));
+        }
     }
 
-    @Test
-    void when_authenticateUserWithToken_invalidToken_then_fail() throws Exception {
-      // Arrange
-      FirebaseAuthException firebaseAuthException =
-          FirebaseAuthMock.mockFirebaseAuthException(AuthErrorCode.INVALID_ID_TOKEN);
-      FirebaseAuthMock.mockVerifyIdToken(firebaseAuthException);
+    @Nested
+    class RevokeAuthentication {
+        UserId testUserId = testUser.getId();
 
-      // Act
-      AuthenticationService authService = new AuthenticationService(firebaseService);
+        @Test
+        void when_revokeAuthentication_then_ok() throws Exception {
+            // Arrange
+            FirebaseAuthMock.mockRevokeRefreshTokens();
 
-      // Assert
-      assertThrows(
-          InvalidTokenException.class, () -> authService.authenticateUserWithToken(RAW_JWT_TOKEN));
+            // Act
+            AuthenticationService authService = new AuthenticationService(firebaseService);
+
+            // Assert
+            assertDoesNotThrow(() -> authService.revokeAuthentication(testUserId));
+        }
+
+        @Test
+        void when_revokeAuthentication_revokedToken_then_ok() throws Exception {
+            // Arrange
+            FirebaseAuthException firebaseAuthException =
+                    FirebaseAuthMock.mockFirebaseAuthException(AuthErrorCode.REVOKED_ID_TOKEN);
+            FirebaseAuthMock.mockRevokeRefreshTokens(firebaseAuthException);
+
+            // Act
+            AuthenticationService authService = new AuthenticationService(firebaseService);
+
+            // Assert
+            assertDoesNotThrow(() -> authService.revokeAuthentication(testUserId));
+        }
+
+        @Test
+        void when_revokeAuthentication_nonExistentUserInFirebase_then_ok() throws Exception {
+            // Arrange
+            FirebaseAuthException firebaseAuthException =
+                    FirebaseAuthMock.mockFirebaseAuthException(AuthErrorCode.USER_NOT_FOUND);
+            FirebaseAuthMock.mockRevokeRefreshTokens(firebaseAuthException);
+
+            // Act
+            AuthenticationService authService = new AuthenticationService(firebaseService);
+
+            // Assert
+            assertDoesNotThrow(() -> authService.revokeAuthentication(testUserId));
+        }
+
+        @Test
+        void when_revokeAuthentication_malformedToken_then_fail() throws Exception {
+            // Arrange
+            FirebaseAuthException firebaseAuthException =
+                    FirebaseAuthMock.mockFirebaseAuthException(AuthErrorCode.INVALID_ID_TOKEN);
+            FirebaseAuthMock.mockRevokeRefreshTokens(firebaseAuthException);
+
+            // Act
+            AuthenticationService authService = new AuthenticationService(firebaseService);
+
+            // Assert
+            assertThrows(InvalidTokenException.class, () -> authService.revokeAuthentication(testUserId));
+        }
     }
-
-    @Test
-    void when_authenticateUserWithToken_revokedToken_then_fail() throws Exception {
-      // Arrange
-      FirebaseAuthException firebaseAuthException =
-          FirebaseAuthMock.mockFirebaseAuthException(AuthErrorCode.REVOKED_ID_TOKEN);
-      FirebaseAuthMock.mockVerifyIdToken(firebaseAuthException);
-
-      // Act
-      AuthenticationService authService = new AuthenticationService(firebaseService);
-
-      // Assert
-      assertThrows(
-          InvalidTokenException.class, () -> authService.authenticateUserWithToken(RAW_JWT_TOKEN));
-    }
-  }
-
-  @Nested
-  class RevokeAuthentication {
-    UserId testUserId = testUser.getId();
-
-    @Test
-    void when_revokeAuthentication_then_ok() throws Exception {
-      // Arrange
-      FirebaseAuthMock.mockRevokeRefreshTokens();
-
-      // Act
-      AuthenticationService authService = new AuthenticationService(firebaseService);
-
-      // Assert
-      assertDoesNotThrow(() -> authService.revokeAuthentication(testUserId));
-    }
-
-    @Test
-    void when_revokeAuthentication_revokedToken_then_ok() throws Exception {
-      // Arrange
-      FirebaseAuthException firebaseAuthException =
-          FirebaseAuthMock.mockFirebaseAuthException(AuthErrorCode.REVOKED_ID_TOKEN);
-      FirebaseAuthMock.mockRevokeRefreshTokens(firebaseAuthException);
-
-      // Act
-      AuthenticationService authService = new AuthenticationService(firebaseService);
-
-      // Assert
-      assertDoesNotThrow(() -> authService.revokeAuthentication(testUserId));
-    }
-
-    @Test
-    void when_revokeAuthentication_nonExistentUserInFirebase_then_ok() throws Exception {
-      // Arrange
-      FirebaseAuthException firebaseAuthException =
-          FirebaseAuthMock.mockFirebaseAuthException(AuthErrorCode.USER_NOT_FOUND);
-      FirebaseAuthMock.mockRevokeRefreshTokens(firebaseAuthException);
-
-      // Act
-      AuthenticationService authService = new AuthenticationService(firebaseService);
-
-      // Assert
-      assertDoesNotThrow(() -> authService.revokeAuthentication(testUserId));
-    }
-
-    @Test
-    void when_revokeAuthentication_malformedToken_then_fail() throws Exception {
-      // Arrange
-      FirebaseAuthException firebaseAuthException =
-          FirebaseAuthMock.mockFirebaseAuthException(AuthErrorCode.INVALID_ID_TOKEN);
-      FirebaseAuthMock.mockRevokeRefreshTokens(firebaseAuthException);
-
-      // Act
-      AuthenticationService authService = new AuthenticationService(firebaseService);
-
-      // Assert
-      assertThrows(InvalidTokenException.class, () -> authService.revokeAuthentication(testUserId));
-    }
-  }
 }

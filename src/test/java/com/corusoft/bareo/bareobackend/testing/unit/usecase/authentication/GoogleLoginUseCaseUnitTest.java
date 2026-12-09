@@ -19,7 +19,7 @@ import com.corusoft.bareo.bareobackend.domain.exception.auth.ExpiredTokenExcepti
 import com.corusoft.bareo.bareobackend.domain.exception.auth.InvalidTokenException;
 import com.corusoft.bareo.bareobackend.domain.exception.user.UserNotFoundException;
 import com.corusoft.bareo.bareobackend.infrastructure.thirdparty.firebase.FirebaseService;
-import com.corusoft.bareo.bareobackend.testing.config.annotation.UnitTest;
+import com.corusoft.bareo.bareobackend.testing.config.annotation.unit.UseCaseUnitTest;
 import com.corusoft.bareo.bareobackend.testing.dataset.TestUserDataset;
 
 import org.junit.jupiter.api.AfterEach;
@@ -37,141 +37,140 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-@UnitTest
+@UseCaseUnitTest
 public class GoogleLoginUseCaseUnitTest {
-  private final User testUser = TestUserDataset.getTestUser();
+    private final User testUser = TestUserDataset.getTestUser();
 
-  @Mock private AuthenticationService authServiceMock;
-  @Mock private UserService userServiceMock;
-  @Mock private FirebaseService firebaseServiceMock;
+    @Mock
+    private AuthenticationService authServiceMock;
 
-  private GoogleLoginUseCase loginUseCase;
+    @Mock
+    private UserService userServiceMock;
 
-  @AfterEach
-  public void resetMocks() {
-    loginUseCase = null;
-  }
+    @Mock
+    private FirebaseService firebaseServiceMock;
 
-  @Test
-  public void when_login_then_ok() {
-    // Arrange
-    when(authServiceMock.authenticateUserWithToken(any(String.class))).thenReturn(testUser);
-    when(firebaseServiceMock.getClaimsForUser(any(UserId.class)))
-        .thenReturn(DEFAULT_NEW_USER_CLAIMS);
-    when(userServiceMock.existsById(any(UserId.class))).thenReturn(true);
-    when(userServiceMock.findById(any(UserId.class))).thenReturn(testUser);
+    private GoogleLoginUseCase loginUseCase;
 
-    // Act
-    GoogleLoginUseCaseCommand command = new GoogleLoginUseCaseCommand(RAW_JWT_TOKEN);
-    loginUseCase = new GoogleLoginUseCase(authServiceMock, userServiceMock, firebaseServiceMock);
-    GoogleLoginUseCaseResult result = loginUseCase.execute(command);
+    @AfterEach
+    public void resetMocks() {
+        loginUseCase = null;
+    }
 
-    // Assert
-    verify(authServiceMock).authenticateUserWithToken(RAW_JWT_TOKEN);
-    verify(firebaseServiceMock).getClaimsForUser(testUser.getId());
-    verify(userServiceMock).existsById(testUser.getId());
-    assertAll(
-        () -> assertNotNull(result),
-        () -> assertNotNull(result.authenticatedUser()),
-        () -> assertEquals(testUser, result.authenticatedUser()));
-  }
+    @Test
+    public void when_login_then_ok() {
+        // Arrange
+        when(authServiceMock.authenticateUserWithToken(any(String.class))).thenReturn(testUser);
+        when(firebaseServiceMock.getClaimsForUser(any(UserId.class))).thenReturn(DEFAULT_NEW_USER_CLAIMS);
+        when(userServiceMock.existsById(any(UserId.class))).thenReturn(true);
+        when(userServiceMock.findById(any(UserId.class))).thenReturn(testUser);
 
-  @Test
-  public void when_loginNonExistenUserInFirebase_then_fail() {
-    // Arrange
-    when(authServiceMock.authenticateUserWithToken(any(String.class)))
-        .thenThrow(new UserNotFoundException(testUser.getId()));
+        // Act
+        GoogleLoginUseCaseCommand command = new GoogleLoginUseCaseCommand(RAW_JWT_TOKEN);
+        loginUseCase = new GoogleLoginUseCase(authServiceMock, userServiceMock, firebaseServiceMock);
+        GoogleLoginUseCaseResult result = loginUseCase.execute(command);
 
-    // Act
-    GoogleLoginUseCaseCommand command = new GoogleLoginUseCaseCommand(RAW_JWT_TOKEN);
-    loginUseCase = new GoogleLoginUseCase(authServiceMock, userServiceMock, firebaseServiceMock);
+        // Assert
+        verify(authServiceMock).authenticateUserWithToken(RAW_JWT_TOKEN);
+        verify(firebaseServiceMock).getClaimsForUser(testUser.getId());
+        verify(userServiceMock).existsById(testUser.getId());
+        assertAll(
+                () -> assertNotNull(result),
+                () -> assertNotNull(result.authenticatedUser()),
+                () -> assertEquals(testUser, result.authenticatedUser()));
+    }
 
-    // Assert
-    assertThrows(UserNotFoundException.class, () -> loginUseCase.execute(command));
-    verify(authServiceMock).authenticateUserWithToken(RAW_JWT_TOKEN);
-  }
+    @Test
+    public void when_loginNonExistenUserInFirebase_then_fail() {
+        // Arrange
+        when(authServiceMock.authenticateUserWithToken(any(String.class)))
+                .thenThrow(new UserNotFoundException(testUser.getId()));
 
-  @Test
-  public void when_loginUserExistentInFirebase_and_userNotExistentInDatabase_then_persistUser() {
-    // Arrange
-    when(authServiceMock.authenticateUserWithToken(any(String.class))).thenReturn(testUser);
-    when(firebaseServiceMock.getClaimsForUser(any(UserId.class)))
-        .thenReturn(DEFAULT_NEW_USER_CLAIMS);
-    when(userServiceMock.existsById(any(UserId.class))).thenReturn(false);
+        // Act
+        GoogleLoginUseCaseCommand command = new GoogleLoginUseCaseCommand(RAW_JWT_TOKEN);
+        loginUseCase = new GoogleLoginUseCase(authServiceMock, userServiceMock, firebaseServiceMock);
 
-    // Act
-    GoogleLoginUseCaseCommand command = new GoogleLoginUseCaseCommand(RAW_JWT_TOKEN);
-    loginUseCase = new GoogleLoginUseCase(authServiceMock, userServiceMock, firebaseServiceMock);
+        // Assert
+        assertThrows(UserNotFoundException.class, () -> loginUseCase.execute(command));
+        verify(authServiceMock).authenticateUserWithToken(RAW_JWT_TOKEN);
+    }
 
-    // Assert
-    assertDoesNotThrow(() -> loginUseCase.execute(command));
-    verify(userServiceMock).existsById(testUser.getId());
-    verify(userServiceMock).saveUser(testUser);
-  }
+    @Test
+    public void when_loginUserExistentInFirebase_and_userNotExistentInDatabase_then_persistUser() {
+        // Arrange
+        when(authServiceMock.authenticateUserWithToken(any(String.class))).thenReturn(testUser);
+        when(firebaseServiceMock.getClaimsForUser(any(UserId.class))).thenReturn(DEFAULT_NEW_USER_CLAIMS);
+        when(userServiceMock.existsById(any(UserId.class))).thenReturn(false);
 
-  @Test
-  public void when_userClaimsAreEmpty_then_fail() {
-    // Arrange
-    when(authServiceMock.authenticateUserWithToken(any(String.class))).thenReturn(testUser);
-    when(firebaseServiceMock.getClaimsForUser(any(UserId.class)))
-        .thenReturn(Collections.emptyMap());
+        // Act
+        GoogleLoginUseCaseCommand command = new GoogleLoginUseCaseCommand(RAW_JWT_TOKEN);
+        loginUseCase = new GoogleLoginUseCase(authServiceMock, userServiceMock, firebaseServiceMock);
 
-    // Act
-    GoogleLoginUseCaseCommand command = new GoogleLoginUseCaseCommand(RAW_JWT_TOKEN);
-    loginUseCase = new GoogleLoginUseCase(authServiceMock, userServiceMock, firebaseServiceMock);
+        // Assert
+        assertDoesNotThrow(() -> loginUseCase.execute(command));
+        verify(userServiceMock).existsById(testUser.getId());
+        verify(userServiceMock).saveUser(testUser);
+    }
 
-    // Assert
-    assertDoesNotThrow(() -> loginUseCase.execute(command));
-    verify(firebaseServiceMock).getClaimsForUser(testUser.getId());
-    verify(firebaseServiceMock).assignClaimsToUser(testUser.getId(), DEFAULT_NEW_USER_CLAIMS);
-  }
+    @Test
+    public void when_userClaimsAreEmpty_then_fail() {
+        // Arrange
+        when(authServiceMock.authenticateUserWithToken(any(String.class))).thenReturn(testUser);
+        when(firebaseServiceMock.getClaimsForUser(any(UserId.class))).thenReturn(Collections.emptyMap());
 
-  @Test
-  public void when_savingUserInDatabaseFails_then_fail() {
-    // Arrange
-    when(authServiceMock.authenticateUserWithToken(any(String.class))).thenReturn(testUser);
-    when(firebaseServiceMock.getClaimsForUser(any(UserId.class)))
-        .thenReturn(DEFAULT_NEW_USER_CLAIMS);
-    when(userServiceMock.saveUser(any(User.class))).thenThrow(new RuntimeException());
+        // Act
+        GoogleLoginUseCaseCommand command = new GoogleLoginUseCaseCommand(RAW_JWT_TOKEN);
+        loginUseCase = new GoogleLoginUseCase(authServiceMock, userServiceMock, firebaseServiceMock);
 
-    // Act
-    GoogleLoginUseCaseCommand command = new GoogleLoginUseCaseCommand(RAW_JWT_TOKEN);
-    loginUseCase = new GoogleLoginUseCase(authServiceMock, userServiceMock, firebaseServiceMock);
+        // Assert
+        assertDoesNotThrow(() -> loginUseCase.execute(command));
+        verify(firebaseServiceMock).getClaimsForUser(testUser.getId());
+        verify(firebaseServiceMock).assignClaimsToUser(testUser.getId(), DEFAULT_NEW_USER_CLAIMS);
+    }
 
-    // Assert
-    assertThrows(RuntimeException.class, () -> loginUseCase.execute(command));
-    verify(userServiceMock).saveUser(testUser);
-    verify(userServiceMock).deleteUser(testUser.getId());
-    verify(firebaseServiceMock).removeUser(testUser.getId());
-  }
+    @Test
+    public void when_savingUserInDatabaseFails_then_fail() {
+        // Arrange
+        when(authServiceMock.authenticateUserWithToken(any(String.class))).thenReturn(testUser);
+        when(firebaseServiceMock.getClaimsForUser(any(UserId.class))).thenReturn(DEFAULT_NEW_USER_CLAIMS);
+        when(userServiceMock.saveUser(any(User.class))).thenThrow(new RuntimeException());
 
-  @Test
-  public void when_userHasInvalidToken_then_fail() {
-    // Arrange
-    when(authServiceMock.authenticateUserWithToken(any(String.class)))
-        .thenThrow(new InvalidTokenException());
+        // Act
+        GoogleLoginUseCaseCommand command = new GoogleLoginUseCaseCommand(RAW_JWT_TOKEN);
+        loginUseCase = new GoogleLoginUseCase(authServiceMock, userServiceMock, firebaseServiceMock);
 
-    // Act
-    GoogleLoginUseCaseCommand command = new GoogleLoginUseCaseCommand(RAW_JWT_TOKEN);
-    loginUseCase = new GoogleLoginUseCase(authServiceMock, userServiceMock, firebaseServiceMock);
+        // Assert
+        assertThrows(RuntimeException.class, () -> loginUseCase.execute(command));
+        verify(userServiceMock).saveUser(testUser);
+        verify(userServiceMock).deleteUser(testUser.getId());
+        verify(firebaseServiceMock).removeUser(testUser.getId());
+    }
 
-    // Assert
-    assertThrows(InvalidTokenException.class, () -> loginUseCase.execute(command));
-    verify(authServiceMock).authenticateUserWithToken(RAW_JWT_TOKEN);
-  }
+    @Test
+    public void when_userHasInvalidToken_then_fail() {
+        // Arrange
+        when(authServiceMock.authenticateUserWithToken(any(String.class))).thenThrow(new InvalidTokenException());
 
-  @Test
-  public void when_userHasExpiredToken_then_fail() {
-    // Arrange
-    when(authServiceMock.authenticateUserWithToken(any(String.class)))
-        .thenThrow(new ExpiredTokenException());
+        // Act
+        GoogleLoginUseCaseCommand command = new GoogleLoginUseCaseCommand(RAW_JWT_TOKEN);
+        loginUseCase = new GoogleLoginUseCase(authServiceMock, userServiceMock, firebaseServiceMock);
 
-    // Act
-    GoogleLoginUseCaseCommand command = new GoogleLoginUseCaseCommand(RAW_JWT_TOKEN);
-    loginUseCase = new GoogleLoginUseCase(authServiceMock, userServiceMock, firebaseServiceMock);
+        // Assert
+        assertThrows(InvalidTokenException.class, () -> loginUseCase.execute(command));
+        verify(authServiceMock).authenticateUserWithToken(RAW_JWT_TOKEN);
+    }
 
-    // Assert
-    assertThrows(ExpiredTokenException.class, () -> loginUseCase.execute(command));
-    verify(authServiceMock).authenticateUserWithToken(RAW_JWT_TOKEN);
-  }
+    @Test
+    public void when_userHasExpiredToken_then_fail() {
+        // Arrange
+        when(authServiceMock.authenticateUserWithToken(any(String.class))).thenThrow(new ExpiredTokenException());
+
+        // Act
+        GoogleLoginUseCaseCommand command = new GoogleLoginUseCaseCommand(RAW_JWT_TOKEN);
+        loginUseCase = new GoogleLoginUseCase(authServiceMock, userServiceMock, firebaseServiceMock);
+
+        // Assert
+        assertThrows(ExpiredTokenException.class, () -> loginUseCase.execute(command));
+        verify(authServiceMock).authenticateUserWithToken(RAW_JWT_TOKEN);
+    }
 }

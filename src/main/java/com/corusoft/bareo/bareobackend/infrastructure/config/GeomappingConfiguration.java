@@ -14,8 +14,8 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class GeomappingConfiguration {
 
-  @Bean
-  public GeometryFactory geometryFactory() {
-    return new GeometryFactory(new PrecisionModel(), 4326);
-  }
+    @Bean
+    public GeometryFactory geometryFactory() {
+        return new GeometryFactory(new PrecisionModel(), 4326);
+    }
 }

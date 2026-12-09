@@ -22,99 +22,99 @@ import static java.util.Objects.isNull;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class ApiResponseBuilder {
 
-  public static <T> ApiResponse<T> createResponse(boolean success, T body) {
-    return ApiResponse.<T>builder().success(success).data(body).timestamp(Instant.now()).build();
-  }
+    public static <T> ApiResponse<T> createResponse(boolean success, T body) {
+        return ApiResponse.<T>builder()
+                .success(success)
+                .data(body)
+                .timestamp(Instant.now())
+                .build();
+    }
 
-  // region Success responses
+    // region Success responses
 
-  /** Builds a successful response with empty body */
-  public static ApiResponse<Void> success() {
-    return createResponse(true, null);
-  }
+    /** Builds a successful response with empty body */
+    public static ApiResponse<Void> success() {
+        return createResponse(true, null);
+    }
 
-  /**
-   * Builds a successful response with the given content in the body
-   *
-   * @param content response content
-   * @param <T> Type of the response content
-   */
-  public static <T> ApiResponse<T> success(T content) {
-    return createResponse(true, content);
-  }
+    /**
+     * Builds a successful response with the given content in the body
+     *
+     * @param content response content
+     * @param <T> Type of the response content
+     */
+    public static <T> ApiResponse<T> success(T content) {
+        return createResponse(true, content);
+    }
 
-  // endregion Success responses
+    // endregion Success responses
 
-  // region Error responses
+    // region Error responses
 
-  /**
-   * Builds an error response with the given HTTP status and message
-   *
-   * @param status HTTP Status that identifies the error
-   * @param message Cause of the error
-   */
-  public static ApiResponse<ApiErrorResponseBody> error(HttpStatus status, String message) {
-    return error(status, message, null);
-  }
+    /**
+     * Builds an error response with the given HTTP status and message
+     *
+     * @param status HTTP Status that identifies the error
+     * @param message Cause of the error
+     */
+    public static ApiResponse<ApiErrorResponseBody> error(HttpStatus status, String message) {
+        return error(status, message, null);
+    }
 
-  /**
-   * Builds an error response with the given HTTP status, a message and the exception cause
-   *
-   * @param status HTTP Status that identifies the error
-   * @param message Cause of the error
-   * @param exception Exception that caused the error
-   */
-  public static ApiResponse<ApiErrorResponseBody> error(
-      HttpStatus status, String message, Exception exception) {
-    ApiErrorResponseBody body = generateErrorResponseBody(status, message, exception);
+    /**
+     * Builds an error response with the given HTTP status, a message and the exception cause
+     *
+     * @param status HTTP Status that identifies the error
+     * @param message Cause of the error
+     * @param exception Exception that caused the error
+     */
+    public static ApiResponse<ApiErrorResponseBody> error(HttpStatus status, String message, Exception exception) {
+        ApiErrorResponseBody body = generateErrorResponseBody(status, message, exception);
 
-    return createResponse(false, body);
-  }
+        return createResponse(false, body);
+    }
 
-  /**
-   * Builds an error response with the given HTTP status, a message, the exception cause and a list
-   * of the error details
-   *
-   * @param status HTTP Status that identifies the error
-   * @param message Cause of the error
-   * @param exception Exception that caused the error
-   * @param errorDetails List of details that explain the cause of the error response
-   */
-  public static ApiResponse<ApiErrorResponseBody> error(
-      HttpStatus status,
-      String message,
-      Exception exception,
-      List<? extends ApiErrorDetails> errorDetails) {
-    ApiErrorResponseBody body = generateErrorResponseBody(status, message, exception, errorDetails);
+    /**
+     * Builds an error response with the given HTTP status, a message, the exception cause and a list
+     * of the error details
+     *
+     * @param status HTTP Status that identifies the error
+     * @param message Cause of the error
+     * @param exception Exception that caused the error
+     * @param errorDetails List of details that explain the cause of the error response
+     */
+    public static ApiResponse<ApiErrorResponseBody> error(
+            HttpStatus status, String message, Exception exception, List<? extends ApiErrorDetails> errorDetails) {
+        ApiErrorResponseBody body = generateErrorResponseBody(status, message, exception, errorDetails);
 
-    return createResponse(false, body);
-  }
+        return createResponse(false, body);
+    }
 
-  // endregion Error responses
+    // endregion Error responses
 
-  // region Auxiliar methods
+    // region Auxiliar methods
 
-  private static <E extends Exception> ApiErrorResponseBody generateErrorResponseBody(
-      HttpStatus status, String message, E exception) {
-    return generateErrorResponseBody(status, message, exception, null);
-  }
+    private static <E extends Exception> ApiErrorResponseBody generateErrorResponseBody(
+            HttpStatus status, String message, E exception) {
+        return generateErrorResponseBody(status, message, exception, null);
+    }
 
-  private static <E extends Exception> ApiErrorResponseBody generateErrorResponseBody(
-      HttpStatus status, String message, E exception, List<? extends ApiErrorDetails> errors) {
-    boolean hasErrors = !(isNull(errors)) && (!errors.isEmpty());
-    boolean hasException = !(isNull(exception));
-    String debugMessage = (hasException && !hasErrors) ? exception.getLocalizedMessage() : null;
-    List<? extends ApiErrorDetails> errorDetails = hasErrors ? errors : null;
+    private static <E extends Exception> ApiErrorResponseBody generateErrorResponseBody(
+            HttpStatus status, String message, E exception, List<? extends ApiErrorDetails> errors) {
+        boolean hasErrors = !(isNull(errors)) && (!errors.isEmpty());
+        boolean hasException = !(isNull(exception));
+        String debugMessage = (hasException && !hasErrors) ? exception.getLocalizedMessage() : null;
+        List<? extends ApiErrorDetails> errorDetails = hasErrors ? errors : null;
 
-    return ApiErrorResponseBody.builder()
-        .status(status.name())
-        .statusCode(status.value())
-        .message(message)
-        .exception(exception.getClass().getCanonicalName())
-        .debugMessage(debugMessage)
-        .errors(errorDetails)
-        .build();
-  }
+        return ApiErrorResponseBody.builder()
+                .status(status.name())
+                .statusCode(status.value())
+                .message(message)
+                .exception(exception.getClass().getCanonicalName())
+                .debugMessage(debugMessage)
+                .errors(errorDetails)
+                .build();
+    }
 
-  // endregion Auxiliar methods
+    // endregion Auxiliar methods
 }

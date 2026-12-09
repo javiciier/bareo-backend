@@ -19,6 +19,7 @@ jobs:
     name: Run Tests
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       # Allow writting comments on pull requests
       pull-requests: write
 

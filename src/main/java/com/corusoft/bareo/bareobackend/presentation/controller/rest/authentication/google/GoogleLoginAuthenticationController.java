@@ -34,37 +34,31 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 @RequestMapping("/v1/auth/google")
 public class GoogleLoginAuthenticationController {
 
-  private final GoogleLoginUseCase googleLoginUseCase;
+    private final GoogleLoginUseCase googleLoginUseCase;
 
-  public GoogleLoginAuthenticationController(GoogleLoginUseCase googleLoginUseCase) {
-    this.googleLoginUseCase = googleLoginUseCase;
-  }
+    public GoogleLoginAuthenticationController(GoogleLoginUseCase googleLoginUseCase) {
+        this.googleLoginUseCase = googleLoginUseCase;
+    }
 
-  @PostMapping(
-      path = "",
-      consumes = MediaType.APPLICATION_JSON_VALUE,
-      produces = MediaType.APPLICATION_JSON_VALUE)
-  public ResponseEntity<ApiResponse<AuthenticatedUserResponse>> loginWithGoogle(
-      @Valid @RequestBody GoogleLoginRequest request) {
-    // Authenticate with provider
-    GoogleLoginUseCaseCommand command = new GoogleLoginUseCaseCommand(request.idToken());
-    GoogleLoginUseCaseResult result = googleLoginUseCase.execute(command);
+    @PostMapping(path = "", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<ApiResponse<AuthenticatedUserResponse>> loginWithGoogle(
+            @Valid @RequestBody GoogleLoginRequest request) {
+        // Authenticate with provider
+        GoogleLoginUseCaseCommand command = new GoogleLoginUseCaseCommand(request.idToken());
+        GoogleLoginUseCaseResult result = googleLoginUseCase.execute(command);
 
-    // Build response
-    User authenticatedUser = result.authenticatedUser();
-    AuthenticatedUserResponse authenticatedUserResponse =
-        AuthenticationResponseMapper.toAuthenticatedUserResponse(
-            request.idToken(), authenticatedUser);
-    ApiResponse<AuthenticatedUserResponse> responseBody =
-        ApiResponseBuilder.success(authenticatedUserResponse);
-    URI resourceLocation =
-        ServletUriComponentsBuilder.fromCurrentContextPath()
-            .path("/v1")
-            .pathSegment("users", "{userId}")
-            .build(authenticatedUser.getId().toString());
+        // Build response
+        User authenticatedUser = result.authenticatedUser();
+        AuthenticatedUserResponse authenticatedUserResponse =
+                AuthenticationResponseMapper.toAuthenticatedUserResponse(request.idToken(), authenticatedUser);
+        ApiResponse<AuthenticatedUserResponse> responseBody = ApiResponseBuilder.success(authenticatedUserResponse);
+        URI resourceLocation = ServletUriComponentsBuilder.fromCurrentContextPath()
+                .path("/v1")
+                .pathSegment("users", "{userId}")
+                .build(authenticatedUser.getId().toString());
 
-    return ResponseEntity.created(resourceLocation)
-        .contentType(MediaType.APPLICATION_JSON)
-        .body(responseBody);
-  }
+        return ResponseEntity.created(resourceLocation)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(responseBody);
+    }
 }

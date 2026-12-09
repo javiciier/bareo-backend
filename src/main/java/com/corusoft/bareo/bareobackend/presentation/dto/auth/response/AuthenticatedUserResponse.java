@@ -13,5 +13,5 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import static com.corusoft.bareo.bareobackend.infrastructure.config.security.SecurityConstants.TOKEN_ATTRIBUTE_NAME;
 
 public record AuthenticatedUserResponse(
-    @JsonProperty(value = TOKEN_ATTRIBUTE_NAME) String token,
-    @JsonProperty(value = "user") UserSummaryResponse userSummary) {}
+        @JsonProperty(value = TOKEN_ATTRIBUTE_NAME) String token,
+        @JsonProperty(value = "user") UserSummaryResponse userSummary) {}

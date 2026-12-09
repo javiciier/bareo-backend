@@ -24,46 +24,43 @@ import org.springframework.web.context.WebApplicationContext;
 import static com.corusoft.bareo.bareobackend.infrastructure.config.security.SecurityConstants.USER_ID_REQUEST_ATTRIBUTE;
 
 public class TestRestClientBuilder {
-  private final Map<String, Object> requestAttributes = new HashMap<>();
-  private final HttpHeaders defaultHeaders = new HttpHeaders();
+    private final Map<String, Object> requestAttributes = new HashMap<>();
+    private final HttpHeaders defaultHeaders = new HttpHeaders();
 
-  private final WebApplicationContext webApplicationContext;
+    private final WebApplicationContext webApplicationContext;
 
-  public TestRestClientBuilder(WebApplicationContext webApplicationContext) {
-    this.webApplicationContext = webApplicationContext;
-  }
+    public TestRestClientBuilder(WebApplicationContext webApplicationContext) {
+        this.webApplicationContext = webApplicationContext;
+    }
 
-  public TestRestClient build() {
-    // RestTestClient is a wrapper of MockMvc, so MockMvc can be customized
-    MockMvc mockMvc =
-        MockMvcBuilders.webAppContextSetup(webApplicationContext)
-            .addFilter(
-                (ServletRequest request, ServletResponse response, FilterChain chain) -> {
-                  // Add all request attributes to client
-                  requestAttributes.forEach(request::setAttribute);
-                  chain.doFilter(request, response);
+    public TestRestClient build() {
+        // RestTestClient is a wrapper of MockMvc, so MockMvc can be customized
+        MockMvc mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext)
+                .addFilter((ServletRequest request, ServletResponse response, FilterChain chain) -> {
+                    // Add all request attributes to client
+                    requestAttributes.forEach(request::setAttribute);
+                    chain.doFilter(request, response);
                 })
-            .build();
+                .build();
 
-    RestTestClient restTestClient =
-        RestTestClient.bindTo(mockMvc)
-            .defaultHeaders(httpHeaders -> httpHeaders.putAll(defaultHeaders))
-            .build();
+        RestTestClient restTestClient = RestTestClient.bindTo(mockMvc)
+                .defaultHeaders(httpHeaders -> httpHeaders.putAll(defaultHeaders))
+                .build();
 
-    return new TestRestClient(restTestClient);
-  }
+        return new TestRestClient(restTestClient);
+    }
 
-  private TestRestClientBuilder withRequestAttribute(String name, Object value) {
-    this.requestAttributes.put(name, value);
-    return this;
-  }
+    private TestRestClientBuilder withRequestAttribute(String name, Object value) {
+        this.requestAttributes.put(name, value);
+        return this;
+    }
 
-  public TestRestClientBuilder withUserIdAttribute(UserId userId) {
-    return withRequestAttribute(USER_ID_REQUEST_ATTRIBUTE, userId);
-  }
+    public TestRestClientBuilder withUserIdAttribute(UserId userId) {
+        return withRequestAttribute(USER_ID_REQUEST_ATTRIBUTE, userId);
+    }
 
-  public TestRestClientBuilder withHeader(String name, String value) {
-    this.defaultHeaders.add(name, value);
-    return this;
-  }
+    public TestRestClientBuilder withHeader(String name, String value) {
+        this.defaultHeaders.add(name, value);
+        return this;
+    }
 }

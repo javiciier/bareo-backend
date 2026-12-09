@@ -12,9 +12,9 @@ import org.springframework.boot.SpringApplication;
 
 public class TestBareoBackendApplication {
 
-  static void main(String[] args) {
-    SpringApplication.from(BareoBackendApplication::main)
-        .with(TestContainersConfiguration.class)
-        .run(args);
-  }
+    static void main(String[] args) {
+        SpringApplication.from(BareoBackendApplication::main)
+                .with(TestContainersConfiguration.class)
+                .run(args);
+    }
 }

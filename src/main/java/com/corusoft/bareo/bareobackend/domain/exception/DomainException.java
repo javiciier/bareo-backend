@@ -12,22 +12,22 @@ import lombok.Getter;
 @Getter
 public abstract class DomainException extends RuntimeException {
 
-  /** Key to translate the exception message. */
-  protected final String i18nKey;
+    /** Key to translate the exception message. */
+    protected final String i18nKey;
 
-  /** Arguments to replace in the exception message placeholder. */
-  protected final transient Object[] i18nArgs;
+    /** Arguments to replace in the exception message placeholder. */
+    protected final transient Object[] i18nArgs;
 
-  private DomainException(String i18nKey, Object[] i18nArgs) {
-    this.i18nKey = i18nKey;
-    this.i18nArgs = i18nArgs;
-  }
+    private DomainException(String i18nKey, Object[] i18nArgs) {
+        this.i18nKey = i18nKey;
+        this.i18nArgs = i18nArgs;
+    }
 
-  protected <E extends DomainException> DomainException(Class<E> clazz) {
-    this(clazz.getName(), null);
-  }
+    protected <E extends DomainException> DomainException(Class<E> clazz) {
+        this(clazz.getName(), null);
+    }
 
-  protected <E extends DomainException> DomainException(Class<E> clazz, Object... i18nArgs) {
-    this(clazz.getName(), i18nArgs);
-  }
+    protected <E extends DomainException> DomainException(Class<E> clazz, Object... i18nArgs) {
+        this(clazz.getName(), i18nArgs);
+    }
 }

@@ -13,9 +13,9 @@ import com.corusoft.bareo.bareobackend.presentation.mapper.user.UserResponseMapp
 
 public class AuthenticationResponseMapper {
 
-  public static AuthenticatedUserResponse toAuthenticatedUserResponse(String token, User user) {
-    UserSummaryResponse userSummary = UserResponseMapper.toUserSummaryResponse(user);
+    public static AuthenticatedUserResponse toAuthenticatedUserResponse(String token, User user) {
+        UserSummaryResponse userSummary = UserResponseMapper.toUserSummaryResponse(user);
 
-    return new AuthenticatedUserResponse(token, userSummary);
-  }
+        return new AuthenticatedUserResponse(token, userSummary);
+    }
 }

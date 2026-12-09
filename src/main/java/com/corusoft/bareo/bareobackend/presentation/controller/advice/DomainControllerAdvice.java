@@ -31,27 +31,26 @@ import static java.util.Objects.isNull;
 @Slf4j
 public class DomainControllerAdvice {
 
-  private final MessageTranslator translator;
+    private final MessageTranslator translator;
 
-  public DomainControllerAdvice(MessageTranslator translator) {
-    this.translator = translator;
-  }
+    public DomainControllerAdvice(MessageTranslator translator) {
+        this.translator = translator;
+    }
 
-  private void logError(Exception ex) {
-    logger.error(
-        "A {} exception was thrown: {}",
-        ex.getClass().getSimpleName(),
-        (!(isNull(ex.getMessage()))) ? ex.getMessage() : "");
-  }
+    private void logError(Exception ex) {
+        logger.error(
+                "A {} exception was thrown: {}",
+                ex.getClass().getSimpleName(),
+                (!(isNull(ex.getMessage()))) ? ex.getMessage() : "");
+    }
 
-  @ResponseBody
-  @ResponseStatus(HttpStatus.UNAUTHORIZED)
-  @ExceptionHandler({UnauthorizedActionException.class})
-  public ApiResponse<ApiErrorResponseBody> handleInsufficientPermissionsException(
-      UnauthorizedActionException ex) {
-    logError(ex);
-    String errorMessage = translator.generateMessage(ex);
+    @ResponseBody
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    @ExceptionHandler({UnauthorizedActionException.class})
+    public ApiResponse<ApiErrorResponseBody> handleInsufficientPermissionsException(UnauthorizedActionException ex) {
+        logError(ex);
+        String errorMessage = translator.generateMessage(ex);
 
-    return error(HttpStatus.UNAUTHORIZED, errorMessage, ex);
-  }
+        return error(HttpStatus.UNAUTHORIZED, errorMessage, ex);
+    }
 }

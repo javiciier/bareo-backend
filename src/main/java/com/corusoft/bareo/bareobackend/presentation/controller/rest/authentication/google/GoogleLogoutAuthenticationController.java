@@ -28,22 +28,22 @@ import static com.corusoft.bareo.bareobackend.infrastructure.config.security.Sec
 @RequestMapping("/v1/auth/google")
 public class GoogleLogoutAuthenticationController {
 
-  private final GoogleLogoutUseCase googleLogoutUseCase;
+    private final GoogleLogoutUseCase googleLogoutUseCase;
 
-  public GoogleLogoutAuthenticationController(GoogleLogoutUseCase googleLogoutUseCase) {
-    this.googleLogoutUseCase = googleLogoutUseCase;
-  }
+    public GoogleLogoutAuthenticationController(GoogleLogoutUseCase googleLogoutUseCase) {
+        this.googleLogoutUseCase = googleLogoutUseCase;
+    }
 
-  @PostMapping(path = "/logout", produces = MediaType.APPLICATION_JSON_VALUE)
-  public ResponseEntity<ApiResponse<Void>> googleLogout(
-      @RequestAttribute(USER_ID_REQUEST_ATTRIBUTE) UserId userId) throws InvalidTokenException {
+    @PostMapping(path = "/logout", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<ApiResponse<Void>> googleLogout(@RequestAttribute(USER_ID_REQUEST_ATTRIBUTE) UserId userId)
+            throws InvalidTokenException {
 
-    GoogleLogoutUseCaseCommand command = new GoogleLogoutUseCaseCommand(userId);
-    googleLogoutUseCase.execute(command);
+        GoogleLogoutUseCaseCommand command = new GoogleLogoutUseCaseCommand(userId);
+        googleLogoutUseCase.execute(command);
 
-    // Build response
-    ApiResponse<Void> responseBody = ApiResponseBuilder.success();
+        // Build response
+        ApiResponse<Void> responseBody = ApiResponseBuilder.success();
 
-    return ResponseEntity.ok(responseBody);
-  }
+        return ResponseEntity.ok(responseBody);
+    }
 }

@@ -18,10 +18,10 @@ import static com.fasterxml.jackson.annotation.JsonInclude.Include.NON_ABSENT;
 
 @Builder
 public record ApiErrorResponseBody(
-    int statusCode,
-    String status,
-    @JsonInclude(NON_ABSENT) String message,
-    @JsonInclude(NON_ABSENT) String exception,
-    @JsonInclude(NON_ABSENT) String debugMessage,
-    @JsonInclude(NON_ABSENT) List<? extends ApiErrorDetails> errors)
-    implements ApiResponseBody {}
+        int statusCode,
+        String status,
+        @JsonInclude(NON_ABSENT) String message,
+        @JsonInclude(NON_ABSENT) String exception,
+        @JsonInclude(NON_ABSENT) String debugMessage,
+        @JsonInclude(NON_ABSENT) List<? extends ApiErrorDetails> errors)
+        implements ApiResponseBody {}

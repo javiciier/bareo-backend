@@ -15,12 +15,12 @@ import static com.corusoft.bareo.bareobackend.shared.utils.mapper.ResponseMapper
 
 public class UserResponseMapper {
 
-  public static UserSummaryResponse toUserSummaryResponse(User entity) {
-    return UserSummaryResponse.builder()
-        .id(entity.getId().toString())
-        .username(nullable(entity.getUsername(), UsernameVO::toString))
-        .city(entity.getCity())
-        .avatarUrl(nullable(entity.getAvatar(), UserAvatarVO::toString))
-        .build();
-  }
+    public static UserSummaryResponse toUserSummaryResponse(User entity) {
+        return UserSummaryResponse.builder()
+                .id(entity.getId().toString())
+                .username(nullable(entity.getUsername(), UsernameVO::toString))
+                .city(entity.getCity())
+                .avatarUrl(nullable(entity.getAvatar(), UserAvatarVO::toString))
+                .build();
+    }
 }

@@ -10,7 +10,7 @@ import com.corusoft.bareo.bareobackend.domain.exception.DomainException;
 
 public class ExpiredTokenException extends DomainException {
 
-  public ExpiredTokenException() {
-    super(ExpiredTokenException.class);
-  }
+    public ExpiredTokenException() {
+        super(ExpiredTokenException.class);
+    }
 }

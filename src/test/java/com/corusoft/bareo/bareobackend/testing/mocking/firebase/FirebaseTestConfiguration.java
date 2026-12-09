@@ -15,9 +15,9 @@ import org.springframework.context.annotation.Primary;
 @TestConfiguration(proxyBeanMethods = false)
 class FirebaseMockingConfiguration {
 
-  @Bean
-  @Primary
-  FirebaseAuth firebaseAuth() {
-    return FirebaseAuthMock.initializeMock();
-  }
+    @Bean
+    @Primary
+    FirebaseAuth firebaseAuth() {
+        return FirebaseAuthMock.initializeMock();
+    }
 }

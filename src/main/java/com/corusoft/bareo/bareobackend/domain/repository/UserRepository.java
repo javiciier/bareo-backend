@@ -13,9 +13,9 @@ import com.corusoft.bareo.bareobackend.domain.entity.user.vo.UserId;
 
 public interface UserRepository {
 
-  User save(User user);
+    User save(User user);
 
-  Optional<User> findById(UserId id);
+    Optional<User> findById(UserId id);
 
-  void delete(UserId id) throws IllegalArgumentException;
+    void delete(UserId id) throws IllegalArgumentException;
 }

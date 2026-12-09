@@ -21,34 +21,33 @@ import static java.util.Objects.isNull;
 @Component
 public class UserJpaRepositoryAdapter implements UserRepository {
 
-  private final SpringDataUserRepository jpaRepository;
-  private final UserDatabaseEntityMapper mapper;
+    private final SpringDataUserRepository jpaRepository;
+    private final UserDatabaseEntityMapper mapper;
 
-  public UserJpaRepositoryAdapter(
-      SpringDataUserRepository jpaRepository, UserDatabaseEntityMapper mapper) {
-    this.jpaRepository = jpaRepository;
-    this.mapper = mapper;
-  }
-
-  @Override
-  public User save(User user) {
-    UserEntity databaseEntity = mapper.mapToDatabase(user);
-    databaseEntity = jpaRepository.save(databaseEntity);
-
-    return mapper.mapToDomain(databaseEntity);
-  }
-
-  @Override
-  public Optional<User> findById(UserId id) {
-    if (isNull(id)) {
-      return Optional.empty();
+    public UserJpaRepositoryAdapter(SpringDataUserRepository jpaRepository, UserDatabaseEntityMapper mapper) {
+        this.jpaRepository = jpaRepository;
+        this.mapper = mapper;
     }
 
-    return jpaRepository.findById(id.value()).map(mapper::mapToDomain);
-  }
+    @Override
+    public User save(User user) {
+        UserEntity databaseEntity = mapper.mapToDatabase(user);
+        databaseEntity = jpaRepository.save(databaseEntity);
 
-  @Override
-  public void delete(UserId id) throws IllegalArgumentException {
-    jpaRepository.deleteById(id.value());
-  }
+        return mapper.mapToDomain(databaseEntity);
+    }
+
+    @Override
+    public Optional<User> findById(UserId id) {
+        if (isNull(id)) {
+            return Optional.empty();
+        }
+
+        return jpaRepository.findById(id.value()).map(mapper::mapToDomain);
+    }
+
+    @Override
+    public void delete(UserId id) throws IllegalArgumentException {
+        jpaRepository.deleteById(id.value());
+    }
 }

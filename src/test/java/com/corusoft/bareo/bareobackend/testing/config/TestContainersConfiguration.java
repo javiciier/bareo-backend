@@ -14,21 +14,20 @@ import org.testcontainers.utility.DockerImageName;
 
 @TestConfiguration(proxyBeanMethods = false)
 public class TestContainersConfiguration {
-  private static final String POSTGIS_IMAGE_NAME = "postgis/postgis:18-3.7-alpine";
+    private static final String POSTGIS_IMAGE_NAME = "postgis/postgis:18-3.7-alpine";
 
-  @Bean
-  @ServiceConnection
-  PostgreSQLContainer postgresContainer() {
-    DockerImageName dockerImageName =
-        DockerImageName.parse(POSTGIS_IMAGE_NAME).asCompatibleSubstituteFor("postgres");
+    @Bean
+    @ServiceConnection
+    PostgreSQLContainer postgresContainer() {
+        DockerImageName dockerImageName =
+                DockerImageName.parse(POSTGIS_IMAGE_NAME).asCompatibleSubstituteFor("postgres");
 
-    PostgreSQLContainer container =
-        new PostgreSQLContainer(dockerImageName)
-            .withDatabaseName("bareo")
-            .withUsername("testuser")
-            .withPassword("password");
+        PostgreSQLContainer container = new PostgreSQLContainer(dockerImageName)
+                .withDatabaseName("bareo")
+                .withUsername("testuser")
+                .withPassword("password");
 
-    container.start();
-    return container;
-  }
+        container.start();
+        return container;
+    }
 }
