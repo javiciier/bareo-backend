@@ -19,7 +19,7 @@ services:
       - "5432:5432"
     volumes:
       - dev-volume:/var/lib/postgresql
-      - ../postgis/init-db:/docker-entrypoint-initdb.d:ro
+      - ../postgis:/docker-entrypoint-initdb.d:ro
     networks:
       - dev-network
     environment:

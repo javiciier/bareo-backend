@@ -58,7 +58,7 @@ public class GenericControllerAdvice {
     @ExceptionHandler({RuntimeException.class})
     public ApiResponse<ApiErrorResponseBody> handleUnexpectedExceptions(Exception ex) {
         logger.error("An uncaught exception was thrown on runtime: {}", ex.getClass());
-        String errorMessage = translator.generateMessage(ex.getClass().getName());
+        String errorMessage = translator.generateMessage(ex);
 
         return error(HttpStatus.INTERNAL_SERVER_ERROR, errorMessage, ex);
     }
@@ -68,7 +68,7 @@ public class GenericControllerAdvice {
     @ExceptionHandler({NullPointerException.class})
     public ApiResponse<ApiErrorResponseBody> handleNullPointerExceptions(NullPointerException ex) {
         logError(ex);
-        String errorMessage = translator.generateMessage(ex.getClass().getName());
+        String errorMessage = translator.generateMessage(ex);
 
         return error(HttpStatus.INTERNAL_SERVER_ERROR, errorMessage, ex);
     }
@@ -78,7 +78,7 @@ public class GenericControllerAdvice {
     @ExceptionHandler({IllegalArgumentException.class})
     public ApiResponse<ApiErrorResponseBody> handleIllegalArgumentException(IllegalArgumentException ex) {
         logError(ex);
-        String errorMessage = translator.generateMessage(ex.getClass().getName());
+        String errorMessage = translator.generateMessage(ex);
 
         return error(HttpStatus.BAD_REQUEST, errorMessage, ex);
     }
@@ -94,7 +94,7 @@ public class GenericControllerAdvice {
         List<ApiValidationErrorDetails> errorsList = ex.getBindingResult().getFieldErrors().stream()
                 .map(ApiValidationErrorDetails::new)
                 .toList();
-        String errorMessage = translator.generateMessage(ex.getClass().getName());
+        String errorMessage = translator.generateMessage(ex);
 
         return error(HttpStatus.BAD_REQUEST, errorMessage, ex, errorsList);
     }
@@ -117,7 +117,7 @@ public class GenericControllerAdvice {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ApiResponse<ApiErrorResponseBody> handleHttpMessageNotReadableException(HttpMessageNotReadableException ex) {
         logError(ex);
-        String errorMessage = translator.generateMessage(ex.getClass().getName());
+        String errorMessage = translator.generateMessage(ex);
 
         return error(HttpStatus.BAD_REQUEST, errorMessage, ex);
     }
@@ -131,7 +131,7 @@ public class GenericControllerAdvice {
     @ExceptionHandler(FirebaseAuthException.class)
     public ApiResponse<ApiErrorResponseBody> handleFirebaseAuthException(FirebaseAuthException ex) {
         logError(ex);
-        String errorMessage = translator.generateMessage(ex.getClass().getName());
+        String errorMessage = translator.generateMessage(ex);
 
         return error(HttpStatus.BAD_REQUEST, errorMessage, ex);
     }

@@ -6,7 +6,7 @@
  */
 package com.corusoft.bareo.bareobackend.testing.config;
 
-import com.corusoft.bareo.bareobackend.testing.integration.util.client.TestRestClientBuilder;
+import com.corusoft.bareo.bareobackend.testing.utils.client.TestRestClientBuilder;
 
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.boot.test.context.TestConfiguration;

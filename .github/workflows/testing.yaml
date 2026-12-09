@@ -42,7 +42,6 @@ jobs:
       - name: 📊 JaCoCo Coverage Report
         id: jacoco
         uses: madrapps/jacoco-report@v1.8.0
-        if: github.event_name == 'pull_request'
         with:
           title: 'Bareo Coverage Report'
           paths: ${{ github.workspace }}/target/site/jacoco-aggregate/jacoco.xml

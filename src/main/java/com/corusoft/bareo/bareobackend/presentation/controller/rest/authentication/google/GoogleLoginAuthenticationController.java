@@ -53,7 +53,7 @@ public class GoogleLoginAuthenticationController {
                 AuthenticationResponseMapper.toAuthenticatedUserResponse(request.idToken(), authenticatedUser);
         ApiResponse<AuthenticatedUserResponse> responseBody = ApiResponseBuilder.success(authenticatedUserResponse);
         URI resourceLocation = ServletUriComponentsBuilder.fromCurrentContextPath()
-                .path("/v1")
+                .path("/api/v1")
                 .pathSegment("users", "{userId}")
                 .build(authenticatedUser.getId().toString());
 

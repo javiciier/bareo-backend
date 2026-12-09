@@ -9,7 +9,10 @@ package com.corusoft.bareo.bareobackend.presentation.controller.advice;
 import lombok.ToString;
 import lombok.extern.slf4j.Slf4j;
 
+import com.corusoft.bareo.bareobackend.domain.exception.auth.ExpiredTokenException;
+import com.corusoft.bareo.bareobackend.domain.exception.auth.InvalidTokenException;
 import com.corusoft.bareo.bareobackend.domain.exception.auth.UnauthorizedActionException;
+import com.corusoft.bareo.bareobackend.domain.exception.user.UserNotFoundException;
 import com.corusoft.bareo.bareobackend.presentation.MessageTranslator;
 import com.corusoft.bareo.bareobackend.presentation.api.ApiResponse;
 import com.corusoft.bareo.bareobackend.presentation.api.error.ApiErrorResponseBody;
@@ -41,7 +44,7 @@ public class DomainControllerAdvice {
         logger.error(
                 "A {} exception was thrown: {}",
                 ex.getClass().getSimpleName(),
-                (!(isNull(ex.getMessage()))) ? ex.getMessage() : "");
+                isNull(ex.getMessage()) ? "" : ex.getMessage());
     }
 
     @ResponseBody
@@ -52,5 +55,35 @@ public class DomainControllerAdvice {
         String errorMessage = translator.generateMessage(ex);
 
         return error(HttpStatus.UNAUTHORIZED, errorMessage, ex);
+    }
+
+    @ResponseBody
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    @ExceptionHandler({InvalidTokenException.class})
+    public ApiResponse<ApiErrorResponseBody> handleInvalidTokenException(InvalidTokenException ex) {
+        logError(ex);
+        String errorMessage = translator.generateMessage(ex);
+
+        return error(HttpStatus.UNAUTHORIZED, errorMessage, ex);
+    }
+
+    @ResponseBody
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    @ExceptionHandler({ExpiredTokenException.class})
+    public ApiResponse<ApiErrorResponseBody> handleExpiredTokenException(ExpiredTokenException ex) {
+        logError(ex);
+        String errorMessage = translator.generateMessage(ex);
+
+        return error(HttpStatus.UNAUTHORIZED, errorMessage, ex);
+    }
+
+    @ResponseBody
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    @ExceptionHandler({UserNotFoundException.class})
+    public ApiResponse<ApiErrorResponseBody> handleUserNotFoundException(UserNotFoundException ex) {
+        logError(ex);
+        String errorMessage = translator.generateMessage(ex);
+
+        return error(HttpStatus.NOT_FOUND, errorMessage, ex);
     }
 }

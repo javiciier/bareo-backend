@@ -18,16 +18,16 @@ spring:
         timeout: 20s
   jpa:
     show-sql: true
-    hibernate:
-      ddl-auto: create-drop
+#    hibernate:
+#      ddl-auto: create-drop
     properties:
       hibernate:
         format_sql: true
-  sql:
-    init:
-      mode: always
-      schema-locations:
-        - classpath:postgis/schemas/01-tables.sql
+#  sql:
+#    init:
+#      mode: always
+#      schema-locations:
+#        - classpath:postgis/schema.sql
 
 logging:
   config: 'classpath:log4j2-test.xml'

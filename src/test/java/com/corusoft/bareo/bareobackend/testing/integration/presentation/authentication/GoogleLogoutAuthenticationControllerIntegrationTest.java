@@ -6,25 +6,32 @@
  */
 package com.corusoft.bareo.bareobackend.testing.integration.presentation.authentication;
 
+import java.util.Locale;
+
+import com.corusoft.bareo.bareobackend.application.service.authentication.AuthenticationService;
 import com.corusoft.bareo.bareobackend.domain.entity.user.User;
-import com.corusoft.bareo.bareobackend.infrastructure.thirdparty.firebase.FirebaseService;
+import com.corusoft.bareo.bareobackend.domain.exception.auth.InvalidTokenException;
+import com.corusoft.bareo.bareobackend.presentation.MessageTranslator;
 import com.corusoft.bareo.bareobackend.presentation.api.ApiResponse;
+import com.corusoft.bareo.bareobackend.presentation.api.error.ApiErrorResponseBody;
 import com.corusoft.bareo.bareobackend.testing.config.annotation.integration.E2EIntegrationTest;
 import com.corusoft.bareo.bareobackend.testing.dataset.TestUserDataset;
-import com.corusoft.bareo.bareobackend.testing.integration.util.client.TestRestClient;
-import com.corusoft.bareo.bareobackend.testing.integration.util.client.TestRestClientBuilder;
+import com.corusoft.bareo.bareobackend.testing.utils.client.ApiResponseTestUtils;
+import com.corusoft.bareo.bareobackend.testing.utils.client.TestRestClient;
+import com.corusoft.bareo.bareobackend.testing.utils.client.TestRestClientBuilder;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.HttpStatus;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.client.RestTestClient.ResponseSpec;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
 
 @E2EIntegrationTest
 public class GoogleLogoutAuthenticationControllerIntegrationTest {
@@ -34,13 +41,16 @@ public class GoogleLogoutAuthenticationControllerIntegrationTest {
     @Autowired
     private TestRestClientBuilder testRestClientBuilder;
 
+    @Autowired
+    private MessageTranslator messageTranslator;
+
     @MockitoBean
-    private FirebaseService firebaseService;
+    private AuthenticationService authServiceMock;
 
     @Test
     void when_googleLogout_then_ok() {
         // Arrange
-        doNothing().when(firebaseService).revokeToken(testUser.getId());
+        doNothing().when(authServiceMock).revokeAuthentication(testUser.getId());
 
         // Act
         TestRestClient testClient =
@@ -55,9 +65,37 @@ public class GoogleLogoutAuthenticationControllerIntegrationTest {
                 .returnResult()
                 .getResponseBody();
 
+        ApiResponseTestUtils.checkResponseIsEmpty(apiResponse);
+    }
+
+    @Test
+    void when_googleLogout_invalidToken_then_fail() {
+        // Arrange
+        InvalidTokenException expectedException = new InvalidTokenException();
+        doThrow(expectedException).when(authServiceMock).revokeAuthentication(testUser.getId());
+
+        // Act
+        TestRestClient testClient = testRestClientBuilder
+                .withUserIdAttribute(testUser.getId())
+                .withLocale(Locale.of("es", "ES"))
+                .build();
+        ResponseSpec controllerResponse = testClient.post(ENDPOINT);
+
+        // Assert
+        ApiResponse<ApiErrorResponseBody> apiResponse = controllerResponse
+                .expectStatus()
+                .isUnauthorized()
+                .expectBody(new ParameterizedTypeReference<ApiResponse<ApiErrorResponseBody>>() {})
+                .returnResult()
+                .getResponseBody();
+        String errorMessage = messageTranslator.generateMessage(expectedException);
+
+        ApiErrorResponseBody errorResponse = ApiResponseTestUtils.checkResponseHasError(apiResponse);
         assertAll(
-                () -> assertNotNull(apiResponse),
-                () -> assertTrue(apiResponse.success()),
-                () -> assertNull(apiResponse.data()));
+                () -> assertNotNull(errorResponse),
+                () -> assertEquals(HttpStatus.UNAUTHORIZED.value(), errorResponse.statusCode()),
+                () -> assertEquals(HttpStatus.UNAUTHORIZED.name(), errorResponse.status()),
+                () -> assertEquals(errorMessage, errorResponse.message()),
+                () -> assertEquals(expectedException.getClass().getName(), errorResponse.exception()));
     }
 }

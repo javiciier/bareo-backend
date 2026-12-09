@@ -47,8 +47,8 @@ public class MessageTranslator {
      * @param key Key of the message to translate
      * @return The translated message
      */
-    public String generateMessage(String key) {
-        return generateMessage(key, null);
+    public String generateMessage(Exception e) {
+        return generateMessage(e.getClass().getName(), null);
     }
 
     /**

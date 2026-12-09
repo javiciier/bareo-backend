@@ -4,9 +4,10 @@
  * This software is the proprietary and confidential property of the author.
  * Unauthorized copying, distribution, or use is strictly prohibited.
  */
-package com.corusoft.bareo.bareobackend.testing.integration.util.client;
+package com.corusoft.bareo.bareobackend.testing.utils.client;
 
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 
 import jakarta.servlet.FilterChain;
@@ -26,6 +27,7 @@ import static com.corusoft.bareo.bareobackend.infrastructure.config.security.Sec
 public class TestRestClientBuilder {
     private final Map<String, Object> requestAttributes = new HashMap<>();
     private final HttpHeaders defaultHeaders = new HttpHeaders();
+    private Locale locale;
 
     private final WebApplicationContext webApplicationContext;
 
@@ -46,8 +48,7 @@ public class TestRestClientBuilder {
         RestTestClient restTestClient = RestTestClient.bindTo(mockMvc)
                 .defaultHeaders(httpHeaders -> httpHeaders.putAll(defaultHeaders))
                 .build();
-
-        return new TestRestClient(restTestClient);
+        return new TestRestClient(restTestClient, locale);
     }
 
     private TestRestClientBuilder withRequestAttribute(String name, Object value) {
@@ -55,12 +56,17 @@ public class TestRestClientBuilder {
         return this;
     }
 
+    public TestRestClientBuilder withHeader(String name, String value) {
+        this.defaultHeaders.add(name, value);
+        return this;
+    }
+
     public TestRestClientBuilder withUserIdAttribute(UserId userId) {
         return withRequestAttribute(USER_ID_REQUEST_ATTRIBUTE, userId);
     }
 
-    public TestRestClientBuilder withHeader(String name, String value) {
-        this.defaultHeaders.add(name, value);
+    public TestRestClientBuilder withLocale(Locale locale) {
+        this.locale = locale;
         return this;
     }
 }

@@ -332,7 +332,7 @@
               <include>src/test/java/**/*.java</include>
             </includes>
             <!-- Palantir Java Style -->
-              <palantirJavaFormat/>
+            <palantirJavaFormat/>
             <expandWildcardImports/>
             <shortenFullyQualifiedTypes />
             <importOrder>
