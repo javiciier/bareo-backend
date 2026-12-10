@@ -57,11 +57,6 @@ public class FirebaseTokenAuthenticationRequestFilter extends OncePerRequestFilt
     }
 
     @Override
-    protected boolean shouldNotFilter(@NonNull HttpServletRequest request) {
-        return requestPathStartsWith(request, "/users/signup");
-    }
-
-    @Override
     protected void doFilterInternal(
             @NonNull HttpServletRequest request,
             @NonNull HttpServletResponse response,
@@ -84,10 +79,6 @@ public class FirebaseTokenAuthenticationRequestFilter extends OncePerRequestFilt
         SecurityContextHolder.getContext().setAuthentication(authToken);
         // Continue filtering requests
         filterChain.doFilter(request, response);
-    }
-
-    private boolean requestPathStartsWith(HttpServletRequest req, String prefix) {
-        return req.getServletPath().startsWith(prefix);
     }
 
     private String extractTokenFromRequest(HttpServletRequest req) throws BadCredentialsException {

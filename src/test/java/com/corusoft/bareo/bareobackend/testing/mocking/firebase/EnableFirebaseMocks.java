@@ -16,4 +16,4 @@ import org.springframework.context.annotation.Import;
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
 @Import(FirebaseMockingConfiguration.class)
-public @interface MockFirebaseAuth {}
+public @interface EnableFirebaseMocks {}

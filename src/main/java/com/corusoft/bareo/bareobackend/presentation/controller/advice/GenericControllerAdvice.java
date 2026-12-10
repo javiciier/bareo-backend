@@ -21,6 +21,7 @@ import com.google.firebase.auth.FirebaseAuthException;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -116,6 +117,16 @@ public class GenericControllerAdvice {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ApiResponse<ApiErrorResponseBody> handleHttpMessageNotReadableException(HttpMessageNotReadableException ex) {
+        logError(ex);
+        String errorMessage = translator.generateMessage(ex);
+
+        return error(HttpStatus.BAD_REQUEST, errorMessage, ex);
+    }
+
+    @ResponseBody
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @ExceptionHandler(BadCredentialsException.class)
+    public ApiResponse<ApiErrorResponseBody> handleBadCredentialsException(BadCredentialsException ex) {
         logError(ex);
         String errorMessage = translator.generateMessage(ex);
 

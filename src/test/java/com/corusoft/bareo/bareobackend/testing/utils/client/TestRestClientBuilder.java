@@ -17,14 +17,16 @@ import jakarta.servlet.ServletResponse;
 import com.corusoft.bareo.bareobackend.domain.entity.user.vo.UserId;
 
 import org.springframework.http.HttpHeaders;
-import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers;
 import org.springframework.test.web.servlet.client.RestTestClient;
+import org.springframework.test.web.servlet.setup.DefaultMockMvcBuilder;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
 import static com.corusoft.bareo.bareobackend.infrastructure.config.security.SecurityConstants.USER_ID_REQUEST_ATTRIBUTE;
 
 public class TestRestClientBuilder {
+    private boolean applySpringSecurity = false;
     private final Map<String, Object> requestAttributes = new HashMap<>();
     private final HttpHeaders defaultHeaders = new HttpHeaders();
     private Locale locale;
@@ -37,18 +39,26 @@ public class TestRestClientBuilder {
 
     public TestRestClient build() {
         // RestTestClient is a wrapper of MockMvc, so MockMvc can be customized
-        MockMvc mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext)
+        DefaultMockMvcBuilder mockMvcBuilder = MockMvcBuilders.webAppContextSetup(webApplicationContext)
                 .addFilter((ServletRequest request, ServletResponse response, FilterChain chain) -> {
                     // Add all request attributes to client
                     requestAttributes.forEach(request::setAttribute);
                     chain.doFilter(request, response);
-                })
-                .build();
+                });
+        if (applySpringSecurity) {
+            mockMvcBuilder.apply(SecurityMockMvcConfigurers.springSecurity());
+        }
 
-        RestTestClient restTestClient = RestTestClient.bindTo(mockMvc)
+        RestTestClient restTestClient = RestTestClient.bindTo(mockMvcBuilder.build())
                 .defaultHeaders(httpHeaders -> httpHeaders.putAll(defaultHeaders))
                 .build();
+
         return new TestRestClient(restTestClient, locale);
+    }
+
+    public TestRestClientBuilder withSpringSecurity() {
+        this.applySpringSecurity = true;
+        return this;
     }
 
     private TestRestClientBuilder withRequestAttribute(String name, Object value) {

@@ -15,7 +15,7 @@ import com.corusoft.bareo.bareobackend.presentation.MessageTranslator;
 import com.corusoft.bareo.bareobackend.testing.config.ControllerTestConfiguration;
 import com.corusoft.bareo.bareobackend.testing.config.TestContainersConfiguration;
 import com.corusoft.bareo.bareobackend.testing.config.annotation.BaseTestConfig;
-import com.corusoft.bareo.bareobackend.testing.mocking.firebase.MockFirebaseAuth;
+import com.corusoft.bareo.bareobackend.testing.mocking.firebase.EnableFirebaseMocks;
 
 import org.junit.jupiter.api.Tag;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -30,6 +30,6 @@ import org.springframework.transaction.annotation.Transactional;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
 @AutoConfigureMockMvc
 @Transactional
-@MockFirebaseAuth
+@EnableFirebaseMocks
 @Import({TestContainersConfiguration.class, ControllerTestConfiguration.class, MessageTranslator.class})
 public @interface E2EIntegrationTest {}

@@ -44,7 +44,7 @@ jobs:
         uses: madrapps/jacoco-report@v1.8.0
         with:
           title: 'Bareo Coverage Report'
-          paths: ${{ github.workspace }}/target/site/jacoco-aggregate/jacoco.xml
+          paths: ${{ github.workspace }}/target/site/jacoco/jacoco.xml
           token: ${{ secrets.GITHUB_TOKEN }}
           min-coverage-overall: 60
           min-coverage-changed-files: 60
