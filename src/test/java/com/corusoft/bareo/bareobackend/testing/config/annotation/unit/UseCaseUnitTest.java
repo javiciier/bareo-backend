@@ -19,7 +19,4 @@ import org.junit.jupiter.api.Tag;
 @Retention(RetentionPolicy.RUNTIME)
 @BaseTestConfig
 @Tag("usecase")
-// @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
-// @Import({TestContainersConfiguration.class})
-// @Transactional
 public @interface UseCaseUnitTest {}

@@ -13,8 +13,8 @@ import com.corusoft.bareo.bareobackend.domain.exception.auth.ExpiredTokenExcepti
 import com.corusoft.bareo.bareobackend.domain.exception.auth.InvalidTokenException;
 import com.corusoft.bareo.bareobackend.infrastructure.thirdparty.firebase.FirebaseService;
 import com.corusoft.bareo.bareobackend.testing.config.annotation.unit.ServiceUnitTest;
-import com.corusoft.bareo.bareobackend.testing.dataset.TestUserDataset;
-import com.corusoft.bareo.bareobackend.testing.mocking.firebase.FirebaseAuthMock;
+import com.corusoft.bareo.bareobackend.testing.dataset.generator.TestUserDatasetGenerator;
+import com.corusoft.bareo.bareobackend.testing.dataset.mocking.firebase.FirebaseAuthMock;
 
 import com.google.firebase.auth.AuthErrorCode;
 import com.google.firebase.auth.FirebaseAuth;
@@ -29,7 +29,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 
-import static com.corusoft.bareo.bareobackend.testing.dataset.TestUserDataset.RAW_JWT_TOKEN;
+import static com.corusoft.bareo.bareobackend.testing.dataset.generator.TestUserDatasetGenerator.RAW_JWT_TOKEN;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -40,7 +40,7 @@ import static org.mockito.Mockito.when;
 
 @ServiceUnitTest
 public class AuthenticationServiceUnitTest {
-    private final User testUser = TestUserDataset.getTestUser();
+    private final User testUser = TestUserDatasetGenerator.getTestUser();
 
     @Mock
     private FirebaseService firebaseService;

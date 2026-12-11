@@ -14,8 +14,8 @@ import com.corusoft.bareo.bareobackend.testing.config.annotation.unit.DomainUnit
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import static com.corusoft.bareo.bareobackend.testing.dataset.TestUserDataset.RAW_DEFAULT_USER_AVATAR_URL;
-import static com.corusoft.bareo.bareobackend.testing.dataset.TestUserDataset.RAW_OTHER_DEFAULT_USER_AVATAR_URL;
+import static com.corusoft.bareo.bareobackend.testing.dataset.generator.TestUserDatasetGenerator.RAW_DEFAULT_USER_AVATAR_URL;
+import static com.corusoft.bareo.bareobackend.testing.dataset.generator.TestUserDatasetGenerator.RAW_OTHER_DEFAULT_USER_AVATAR_URL;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;

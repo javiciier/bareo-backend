@@ -4,7 +4,6 @@ spring:
   banner:
     location: 'classpath:banner.txt'
   datasource:
-    platform: postgres
     driver-class-name: 'org.postgresql.Driver'
     hikari:
       pool-name: '${spring.application.name}-HikariPool'

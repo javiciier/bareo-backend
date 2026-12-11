@@ -12,17 +12,15 @@ import com.corusoft.bareo.bareobackend.domain.exception.auth.InvalidTokenExcepti
 import com.corusoft.bareo.bareobackend.domain.exception.user.UserNotFoundException;
 import com.corusoft.bareo.bareobackend.infrastructure.thirdparty.firebase.FirebaseService;
 import com.corusoft.bareo.bareobackend.presentation.MessageTranslator;
-import com.corusoft.bareo.bareobackend.presentation.api.ApiResponse;
-import com.corusoft.bareo.bareobackend.presentation.api.error.ApiErrorResponseBody;
 import com.corusoft.bareo.bareobackend.presentation.dto.auth.request.GoogleLoginRequest;
 import com.corusoft.bareo.bareobackend.presentation.dto.auth.response.AuthenticatedUserResponse;
 import com.corusoft.bareo.bareobackend.presentation.dto.user.response.UserSummaryResponse;
 import com.corusoft.bareo.bareobackend.testing.config.annotation.integration.E2EIntegrationTest;
-import com.corusoft.bareo.bareobackend.testing.dataset.TestUserDataset;
-import com.corusoft.bareo.bareobackend.testing.mocking.firebase.FirebaseAuthMock;
-import com.corusoft.bareo.bareobackend.testing.utils.client.ApiResponseTestUtils;
+import com.corusoft.bareo.bareobackend.testing.dataset.generator.TestUserDatasetGenerator;
+import com.corusoft.bareo.bareobackend.testing.dataset.mocking.firebase.FirebaseAuthMock;
 import com.corusoft.bareo.bareobackend.testing.utils.client.TestRestClient;
 import com.corusoft.bareo.bareobackend.testing.utils.client.TestRestClientBuilder;
+import com.corusoft.bareo.bareobackend.testing.utils.client.TestRestClientResponseUtils;
 
 import com.google.firebase.auth.FirebaseToken;
 import com.google.firebase.auth.UserRecord;
@@ -30,11 +28,10 @@ import com.google.firebase.auth.UserRecord;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.HttpStatus;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.client.RestTestClient.ResponseSpec;
 
-import static com.corusoft.bareo.bareobackend.testing.dataset.TestUserDataset.RAW_JWT_TOKEN;
+import static com.corusoft.bareo.bareobackend.testing.dataset.generator.TestUserDatasetGenerator.RAW_JWT_TOKEN;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -44,7 +41,7 @@ import static org.mockito.Mockito.when;
 @E2EIntegrationTest
 public class GoogleLoginAuthenticationControllerIntegrationTest {
     private static final String ENDPOINT = "/v1/auth/google";
-    private final User testUser = TestUserDataset.getTestUser();
+    private final User testUser = TestUserDatasetGenerator.getTestUser();
 
     @Autowired
     private TestRestClientBuilder testRestClientBuilder;
@@ -67,21 +64,17 @@ public class GoogleLoginAuthenticationControllerIntegrationTest {
         TestRestClient testClient = testRestClientBuilder.build();
         GoogleLoginRequest requestBody = new GoogleLoginRequest(RAW_JWT_TOKEN);
         ResponseSpec controllerResponse = testClient.post(ENDPOINT, requestBody);
-        ApiResponse<AuthenticatedUserResponse> apiResponse = controllerResponse
-                .expectStatus()
-                .isCreated()
-                .expectHeader()
-                .location("http://localhost/api/v1/users/" + testUser.getId().value())
-                .expectBody(new ParameterizedTypeReference<ApiResponse<AuthenticatedUserResponse>>() {})
-                .returnResult()
-                .getResponseBody();
 
         // Assert
-        AuthenticatedUserResponse authenticatedUser = ApiResponseTestUtils.checkResponseHasData(apiResponse);
-        UserSummaryResponse userSummary = authenticatedUser.userSummary();
+        String expectedLocationHeader =
+                "http://localhost/api/v1/users/" + testUser.getId().value();
+        AuthenticatedUserResponse authenticatedUser = TestRestClientResponseUtils.assertResponseIsCreated(
+                controllerResponse, new ParameterizedTypeReference<>() {}, expectedLocationHeader);
         assertAll(
                 () -> assertNotNull(authenticatedUser.token()),
-                () -> assertEquals(authenticatedUser.token(), RAW_JWT_TOKEN),
+                () -> assertEquals(RAW_JWT_TOKEN, authenticatedUser.token()));
+        UserSummaryResponse userSummary = authenticatedUser.userSummary();
+        assertAll(
                 () -> assertNotNull(authenticatedUser.userSummary()),
                 () -> assertEquals(userSummary.id(), testUser.getId().value()),
                 () -> assertEquals(userSummary.avatarUrl(), testUser.getAvatar().toString()),
@@ -99,22 +92,11 @@ public class GoogleLoginAuthenticationControllerIntegrationTest {
         TestRestClient testClient = testRestClientBuilder.build();
         GoogleLoginRequest requestBody = new GoogleLoginRequest(RAW_JWT_TOKEN);
         ResponseSpec controllerResponse = testClient.post(ENDPOINT, requestBody);
-        ApiResponse<ApiErrorResponseBody> apiResponse = controllerResponse
-                .expectStatus()
-                .isUnauthorized()
-                .expectBody(new ParameterizedTypeReference<ApiResponse<ApiErrorResponseBody>>() {})
-                .returnResult()
-                .getResponseBody();
-        String errorMessage = messageTranslator.generateMessage(expectedException);
-        // Assert
 
-        ApiErrorResponseBody errorResponse = ApiResponseTestUtils.checkResponseHasError(apiResponse);
-        assertAll(
-                () -> assertNotNull(errorResponse),
-                () -> assertEquals(HttpStatus.UNAUTHORIZED.value(), errorResponse.statusCode()),
-                () -> assertEquals(HttpStatus.UNAUTHORIZED.name(), errorResponse.status()),
-                () -> assertEquals(errorMessage, errorResponse.message()),
-                () -> assertEquals(expectedException.getClass().getName(), errorResponse.exception()));
+        // Assert
+        String expectedErrorMessage = messageTranslator.generateMessage(expectedException);
+        TestRestClientResponseUtils.assertResponseIsUnauthorized(
+                controllerResponse, expectedException, expectedErrorMessage);
     }
 
     @Test
@@ -127,22 +109,11 @@ public class GoogleLoginAuthenticationControllerIntegrationTest {
         TestRestClient testClient = testRestClientBuilder.build();
         GoogleLoginRequest requestBody = new GoogleLoginRequest(RAW_JWT_TOKEN);
         ResponseSpec controllerResponse = testClient.post(ENDPOINT, requestBody);
-        ApiResponse<ApiErrorResponseBody> apiResponse = controllerResponse
-                .expectStatus()
-                .isUnauthorized()
-                .expectBody(new ParameterizedTypeReference<ApiResponse<ApiErrorResponseBody>>() {})
-                .returnResult()
-                .getResponseBody();
-        String errorMessage = messageTranslator.generateMessage(expectedException);
-        // Assert
 
-        ApiErrorResponseBody errorResponse = ApiResponseTestUtils.checkResponseHasError(apiResponse);
-        assertAll(
-                () -> assertNotNull(errorResponse),
-                () -> assertEquals(HttpStatus.UNAUTHORIZED.value(), errorResponse.statusCode()),
-                () -> assertEquals(HttpStatus.UNAUTHORIZED.name(), errorResponse.status()),
-                () -> assertEquals(errorMessage, errorResponse.message()),
-                () -> assertEquals(expectedException.getClass().getName(), errorResponse.exception()));
+        // Assert
+        String expectedErrorMessage = messageTranslator.generateMessage(expectedException);
+        TestRestClientResponseUtils.assertResponseIsUnauthorized(
+                controllerResponse, expectedException, expectedErrorMessage);
     }
 
     @Test
@@ -157,21 +128,10 @@ public class GoogleLoginAuthenticationControllerIntegrationTest {
         TestRestClient testClient = testRestClientBuilder.build();
         GoogleLoginRequest requestBody = new GoogleLoginRequest(RAW_JWT_TOKEN);
         ResponseSpec controllerResponse = testClient.post(ENDPOINT, requestBody);
-        ApiResponse<ApiErrorResponseBody> apiResponse = controllerResponse
-                .expectStatus()
-                .isNotFound()
-                .expectBody(new ParameterizedTypeReference<ApiResponse<ApiErrorResponseBody>>() {})
-                .returnResult()
-                .getResponseBody();
-        String errorMessage = messageTranslator.generateMessage(expectedException);
-        // Assert
 
-        ApiErrorResponseBody errorResponse = ApiResponseTestUtils.checkResponseHasError(apiResponse);
-        assertAll(
-                () -> assertNotNull(errorResponse),
-                () -> assertEquals(HttpStatus.NOT_FOUND.value(), errorResponse.statusCode()),
-                () -> assertEquals(HttpStatus.NOT_FOUND.name(), errorResponse.status()),
-                () -> assertEquals(errorMessage, errorResponse.message()),
-                () -> assertEquals(expectedException.getClass().getName(), errorResponse.exception()));
+        // Assert
+        String expectedErrorMessage = messageTranslator.generateMessage(expectedException);
+        TestRestClientResponseUtils.assertResponseIsNotFound(
+                controllerResponse, expectedException, expectedErrorMessage);
     }
 }

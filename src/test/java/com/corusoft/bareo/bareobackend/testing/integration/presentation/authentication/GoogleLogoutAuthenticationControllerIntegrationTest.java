@@ -12,31 +12,24 @@ import com.corusoft.bareo.bareobackend.application.service.authentication.Authen
 import com.corusoft.bareo.bareobackend.domain.entity.user.User;
 import com.corusoft.bareo.bareobackend.domain.exception.auth.InvalidTokenException;
 import com.corusoft.bareo.bareobackend.presentation.MessageTranslator;
-import com.corusoft.bareo.bareobackend.presentation.api.ApiResponse;
-import com.corusoft.bareo.bareobackend.presentation.api.error.ApiErrorResponseBody;
 import com.corusoft.bareo.bareobackend.testing.config.annotation.integration.E2EIntegrationTest;
-import com.corusoft.bareo.bareobackend.testing.dataset.TestUserDataset;
-import com.corusoft.bareo.bareobackend.testing.utils.client.ApiResponseTestUtils;
+import com.corusoft.bareo.bareobackend.testing.dataset.generator.TestUserDatasetGenerator;
 import com.corusoft.bareo.bareobackend.testing.utils.client.TestRestClient;
 import com.corusoft.bareo.bareobackend.testing.utils.client.TestRestClientBuilder;
+import com.corusoft.bareo.bareobackend.testing.utils.client.TestRestClientResponseUtils;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.HttpStatus;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.client.RestTestClient.ResponseSpec;
 
-import static org.junit.jupiter.api.Assertions.assertAll;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
 
 @E2EIntegrationTest
 public class GoogleLogoutAuthenticationControllerIntegrationTest {
     private static final String ENDPOINT = "/v1/auth/google/logout";
-    private final User testUser = TestUserDataset.getTestUser();
+    private final User testUser = TestUserDatasetGenerator.getTestUser();
 
     @Autowired
     private TestRestClientBuilder testRestClientBuilder;
@@ -58,18 +51,11 @@ public class GoogleLogoutAuthenticationControllerIntegrationTest {
         ResponseSpec controllerResponse = testClient.post(ENDPOINT);
 
         // Assert
-        ApiResponse<Void> apiResponse = controllerResponse
-                .expectStatus()
-                .isOk()
-                .expectBody(new ParameterizedTypeReference<ApiResponse<Void>>() {})
-                .returnResult()
-                .getResponseBody();
-
-        ApiResponseTestUtils.checkResponseIsEmpty(apiResponse);
+        TestRestClientResponseUtils.assertResponseIsOk(controllerResponse);
     }
 
     @Test
-    void when_googleLogout_invalidToken_then_fail() {
+    void when_googleLogout_invalidToken_then_BadRequest() {
         // Arrange
         InvalidTokenException expectedException = new InvalidTokenException();
         doThrow(expectedException).when(authServiceMock).revokeAuthentication(testUser.getId());
@@ -82,20 +68,8 @@ public class GoogleLogoutAuthenticationControllerIntegrationTest {
         ResponseSpec controllerResponse = testClient.post(ENDPOINT);
 
         // Assert
-        ApiResponse<ApiErrorResponseBody> apiResponse = controllerResponse
-                .expectStatus()
-                .isUnauthorized()
-                .expectBody(new ParameterizedTypeReference<ApiResponse<ApiErrorResponseBody>>() {})
-                .returnResult()
-                .getResponseBody();
-        String errorMessage = messageTranslator.generateMessage(expectedException);
-
-        ApiErrorResponseBody errorResponse = ApiResponseTestUtils.checkResponseHasError(apiResponse);
-        assertAll(
-                () -> assertNotNull(errorResponse),
-                () -> assertEquals(HttpStatus.UNAUTHORIZED.value(), errorResponse.statusCode()),
-                () -> assertEquals(HttpStatus.UNAUTHORIZED.name(), errorResponse.status()),
-                () -> assertEquals(errorMessage, errorResponse.message()),
-                () -> assertEquals(expectedException.getClass().getName(), errorResponse.exception()));
+        String expectedErrorMessage = messageTranslator.generateMessage(expectedException);
+        TestRestClientResponseUtils.assertResponseIsUnauthorized(
+                controllerResponse, expectedException, expectedErrorMessage);
     }
 }

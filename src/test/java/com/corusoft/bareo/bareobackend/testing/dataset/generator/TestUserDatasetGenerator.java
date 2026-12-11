@@ -4,7 +4,7 @@
  * This software is the proprietary and confidential property of the author.
  * Unauthorized copying, distribution, or use is strictly prohibited.
  */
-package com.corusoft.bareo.bareobackend.testing.dataset;
+package com.corusoft.bareo.bareobackend.testing.dataset.generator;
 
 import java.time.Instant;
 
@@ -16,7 +16,7 @@ import com.corusoft.bareo.bareobackend.domain.shared.enums.UserGender;
 import com.corusoft.bareo.bareobackend.domain.shared.vo.EmailVO;
 import com.corusoft.bareo.bareobackend.domain.shared.vo.ISOCountryCodeVO;
 
-public class TestUserDataset {
+public class TestUserDatasetGenerator {
 
     // region DATA VALUES
     public static final String RAW_DEFAULT_USER_ID = "4lL2sVHVD0b9eqJIg4UpXmcZGYD3";
@@ -48,23 +48,15 @@ public class TestUserDataset {
     }
 
     public static User getTestuser(UserId userId, UsernameVO username) {
-        return getTestuser(
-                userId,
-                new UsernameVO(RAW_DEFAULT_USER_NICKNAME),
-                new EmailVO(username + RAW_DEFAULT_USER_EMAIL_DOMAIN));
+        return getTestuser(userId, username, new EmailVO(username.value() + RAW_DEFAULT_USER_EMAIL_DOMAIN));
     }
 
     public static User getTestuser(UserId userId, UsernameVO username, EmailVO email) {
-        return getTestuser(userId, new UsernameVO(RAW_DEFAULT_USER_NICKNAME), email, DEFAULT_USER_GENDER);
+        return getTestuser(userId, username, email, DEFAULT_USER_GENDER);
     }
 
     public static User getTestuser(UserId userId, UsernameVO username, EmailVO email, UserGender gender) {
-        return getTestuser(
-                userId,
-                new UsernameVO(RAW_DEFAULT_USER_NICKNAME),
-                new EmailVO(username + RAW_DEFAULT_USER_EMAIL_DOMAIN),
-                gender,
-                RAW_DEFAULT_USER_CITY);
+        return getTestuser(userId, username, email, gender, RAW_DEFAULT_USER_CITY);
     }
 
     public static User getTestuser(UserId userId, UsernameVO username, EmailVO email, UserGender gender, String city) {

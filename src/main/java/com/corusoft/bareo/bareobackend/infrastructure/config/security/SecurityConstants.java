@@ -6,6 +6,10 @@
  */
 package com.corusoft.bareo.bareobackend.infrastructure.config.security;
 
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class SecurityConstants {
 
     public static final int MIN_PASSWORD_LENGTH = 6;

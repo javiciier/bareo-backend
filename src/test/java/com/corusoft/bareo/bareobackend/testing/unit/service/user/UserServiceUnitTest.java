@@ -14,14 +14,14 @@ import com.corusoft.bareo.bareobackend.domain.entity.user.vo.UserId;
 import com.corusoft.bareo.bareobackend.domain.exception.user.UserNotFoundException;
 import com.corusoft.bareo.bareobackend.domain.repository.UserRepository;
 import com.corusoft.bareo.bareobackend.testing.config.annotation.unit.ServiceUnitTest;
-import com.corusoft.bareo.bareobackend.testing.dataset.TestUserDataset;
+import com.corusoft.bareo.bareobackend.testing.dataset.generator.TestUserDatasetGenerator;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 
-import static com.corusoft.bareo.bareobackend.testing.dataset.TestUserDataset.RAW_DEFAULT_USER_ID;
+import static com.corusoft.bareo.bareobackend.testing.dataset.generator.TestUserDatasetGenerator.RAW_DEFAULT_USER_ID;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -35,7 +35,7 @@ import static org.mockito.Mockito.when;
 
 @ServiceUnitTest
 public class UserServiceUnitTest {
-    private final User testUser = TestUserDataset.getTestUser();
+    private final User testUser = TestUserDatasetGenerator.getTestUser();
 
     @Mock
     private UserRepository userRepository;

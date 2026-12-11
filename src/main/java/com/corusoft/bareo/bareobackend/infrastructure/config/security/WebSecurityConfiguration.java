@@ -11,8 +11,6 @@ import com.corusoft.bareo.bareobackend.infrastructure.config.security.filters.Re
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -32,13 +30,6 @@ public class WebSecurityConfiguration {
     public WebSecurityConfiguration(FirebaseTokenAuthenticationRequestFilter firebaseTokenFilter) {
         this.firebaseTokenFilter = firebaseTokenFilter;
         this.requestsTraceabilityFilter = new RequestTraceabilityFilter();
-    }
-
-    @Bean
-    public AuthenticationManager authenticationManager(HttpSecurity http) {
-        AuthenticationManagerBuilder authManagerBuilder = http.getSharedObject(AuthenticationManagerBuilder.class);
-
-        return authManagerBuilder.build();
     }
 
     @Bean

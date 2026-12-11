@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 
 import static com.corusoft.bareo.bareobackend.domain.entity.user.vo.UsernameVO.USERNAME_MAX_LENGTH;
 import static com.corusoft.bareo.bareobackend.domain.entity.user.vo.UsernameVO.USERNAME_MIN_LENGTH;
-import static com.corusoft.bareo.bareobackend.testing.dataset.TestUserDataset.RAW_DEFAULT_USER_NICKNAME;
+import static com.corusoft.bareo.bareobackend.testing.dataset.generator.TestUserDatasetGenerator.RAW_DEFAULT_USER_NICKNAME;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -37,7 +37,7 @@ public class UsernameVOUnitTest {
 
     @Test
     void when_isBlankString_then_fail() {
-        var exception = assertThrows(IllegalArgumentException.class, () -> new UsernameVO("  "));
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> new UsernameVO("  "));
         assertEquals("Username cannot be blank", exception.getMessage());
     }
 

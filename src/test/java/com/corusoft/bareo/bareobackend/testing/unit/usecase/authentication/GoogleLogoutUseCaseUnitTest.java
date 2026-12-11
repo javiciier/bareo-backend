@@ -13,7 +13,7 @@ import com.corusoft.bareo.bareobackend.domain.entity.user.User;
 import com.corusoft.bareo.bareobackend.domain.entity.user.vo.UserId;
 import com.corusoft.bareo.bareobackend.domain.exception.auth.InvalidTokenException;
 import com.corusoft.bareo.bareobackend.testing.config.annotation.unit.UseCaseUnitTest;
-import com.corusoft.bareo.bareobackend.testing.dataset.TestUserDataset;
+import com.corusoft.bareo.bareobackend.testing.dataset.generator.TestUserDatasetGenerator;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -29,7 +29,7 @@ import static org.mockito.Mockito.verify;
 @UseCaseUnitTest
 public class GoogleLogoutUseCaseUnitTest {
 
-    private final User testUser = TestUserDataset.getTestUser();
+    private final User testUser = TestUserDatasetGenerator.getTestUser();
 
     @Mock
     private AuthenticationService authServiceMock;

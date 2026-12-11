@@ -18,8 +18,8 @@ import com.corusoft.bareo.bareobackend.domain.exception.auth.TokenCustomizationE
 import com.corusoft.bareo.bareobackend.domain.exception.user.UserNotFoundException;
 import com.corusoft.bareo.bareobackend.infrastructure.thirdparty.firebase.FirebaseService;
 import com.corusoft.bareo.bareobackend.testing.config.annotation.unit.ServiceUnitTest;
-import com.corusoft.bareo.bareobackend.testing.dataset.TestUserDataset;
-import com.corusoft.bareo.bareobackend.testing.mocking.firebase.FirebaseAuthMock;
+import com.corusoft.bareo.bareobackend.testing.dataset.generator.TestUserDatasetGenerator;
+import com.corusoft.bareo.bareobackend.testing.dataset.mocking.firebase.FirebaseAuthMock;
 
 import com.google.firebase.auth.AuthErrorCode;
 import com.google.firebase.auth.FirebaseAuth;
@@ -34,7 +34,7 @@ import org.junit.jupiter.api.Test;
 
 import static com.corusoft.bareo.bareobackend.application.usecase.authentication.GoogleLoginUseCase.DEFAULT_NEW_USER_CLAIMS;
 import static com.corusoft.bareo.bareobackend.infrastructure.config.security.TokenClaim.ROLE_CLAIM;
-import static com.corusoft.bareo.bareobackend.testing.dataset.TestUserDataset.RAW_JWT_TOKEN;
+import static com.corusoft.bareo.bareobackend.testing.dataset.generator.TestUserDatasetGenerator.RAW_JWT_TOKEN;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -45,7 +45,7 @@ import static org.mockito.Mockito.mock;
 
 @ServiceUnitTest
 public class FirebaseServiceUnitTest {
-    private final User testUser = TestUserDataset.getTestUser();
+    private final User testUser = TestUserDatasetGenerator.getTestUser();
     UserId testUserId = testUser.getId();
 
     private FirebaseAuth firebaseAuthMock;

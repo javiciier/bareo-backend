@@ -4,18 +4,21 @@
  * This software is the proprietary and confidential property of the author.
  * Unauthorized copying, distribution, or use is strictly prohibited.
  */
-package com.corusoft.bareo.bareobackend.testing.mocking.firebase;
+package com.corusoft.bareo.bareobackend.testing.dataset.mocking.firebase;
 
 import java.util.Map;
 
 import com.corusoft.bareo.bareobackend.domain.entity.user.User;
 
+import com.google.firebase.FirebaseApp;
 import com.google.firebase.auth.AuthErrorCode;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseAuthException;
 import com.google.firebase.auth.FirebaseToken;
 import com.google.firebase.auth.UserMetadata;
 import com.google.firebase.auth.UserRecord;
+
+import org.mockito.MockedStatic;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
@@ -24,28 +27,48 @@ import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.when;
 
 public class FirebaseAuthMock {
 
     private static FirebaseAuth firebaseAuth;
+    private static MockedStatic<FirebaseAuth> firebaseAuthStaticMock;
 
     public static FirebaseAuth initializeMock() {
+        closeMock();
+
         firebaseAuth = mock(FirebaseAuth.class);
+        firebaseAuthStaticMock = mockStatic(FirebaseAuth.class);
         return firebaseAuth;
     }
 
     public static void resetMock() {
-        if (firebaseAuth == null) {
-            return;
+        if (firebaseAuth != null) {
+            reset(firebaseAuth);
         }
+        if (firebaseAuthStaticMock != null) {
+            firebaseAuthStaticMock.reset();
+        }
+    }
 
-        reset(firebaseAuth);
+    public static void closeMock() {
+        if (firebaseAuthStaticMock != null) {
+            firebaseAuthStaticMock.close();
+            firebaseAuthStaticMock = null;
+        }
+        firebaseAuth = null;
+    }
+
+    public static FirebaseAuth mockGetInstance(FirebaseApp firebaseApp) {
+        firebaseAuthStaticMock.when(() -> FirebaseAuth.getInstance(firebaseApp)).thenReturn(firebaseAuth);
+
+        return firebaseAuth;
     }
 
     public static FirebaseAuthException mockFirebaseAuthException() {
-        var exception = mock(FirebaseAuthException.class);
+        FirebaseAuthException exception = mock(FirebaseAuthException.class);
         when(exception.getStackTrace()).thenReturn(new StackTraceElement[0]);
         when(exception.getSuppressed()).thenReturn(new Throwable[0]);
 

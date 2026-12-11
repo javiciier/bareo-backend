@@ -75,8 +75,8 @@ public class ApiResponseBuilder {
     }
 
     /**
-     * Builds an error response with the given HTTP status, a message, the exception cause and a list
-     * of the error details
+     * Builds an error response with the given HTTP status, a message, the exception cause and a list of the error
+     * details
      *
      * @param status HTTP Status that identifies the error
      * @param message Cause of the error
@@ -107,7 +107,7 @@ public class ApiResponseBuilder {
         List<? extends ApiErrorDetails> errorDetails = hasErrors ? errors : null;
 
         return ApiErrorResponseBody.builder()
-                .status(status.name())
+                .status(status.getReasonPhrase())
                 .statusCode(status.value())
                 .message(message)
                 .exception(exception.getClass().getCanonicalName())

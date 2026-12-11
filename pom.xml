@@ -325,11 +325,12 @@
 
           <java>
             <includes>
-              <include>src/main/java/**/*.java</include>
-              <include>src/test/java/**/*.java</include>
+              <include>src/**/*.java</include>
             </includes>
             <!-- Palantir Java Style -->
-            <palantirJavaFormat/>
+            <palantirJavaFormat>
+              <formatJavadoc>true</formatJavadoc>º
+            </palantirJavaFormat>
             <expandWildcardImports/>
             <shortenFullyQualifiedTypes />
             <importOrder>
@@ -349,14 +350,7 @@
         <executions>
           <execution>
             <id>spotless-code-formatting</id>
-            <phase>process-sources</phase>
-            <goals>
-              <goal>apply</goal>
-            </goals>
-          </execution>
-          <execution>
-            <id>spotless-test-code-formatting</id>
-            <phase>process-test-sources</phase>
+            <phase>compile</phase>
             <goals>
               <goal>apply</goal>
             </goals>

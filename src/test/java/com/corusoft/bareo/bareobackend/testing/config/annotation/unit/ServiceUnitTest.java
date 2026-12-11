@@ -19,7 +19,4 @@ import org.junit.jupiter.api.Tag;
 @Retention(RetentionPolicy.RUNTIME)
 @BaseTestConfig
 @Tag("service")
-// @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
-// @Transactional
-// @Import({TestContainersConfiguration.class})
 public @interface ServiceUnitTest {}

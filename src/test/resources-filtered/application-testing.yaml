@@ -1,10 +1,6 @@
 spring:
   config:
     import: "optional:file:.testing.env[.properties]"
-    datasource:
-      url: 'jdbc:postgresql://localhost:5431/bareo_test'
-      username: 'testuser'
-      password: 'password'
   docker:
     compose:
       enabled: false
@@ -18,16 +14,9 @@ spring:
         timeout: 20s
   jpa:
     show-sql: true
-#    hibernate:
-#      ddl-auto: create-drop
     properties:
       hibernate:
         format_sql: true
-#  sql:
-#    init:
-#      mode: always
-#      schema-locations:
-#        - classpath:postgis/schema.sql
 
 logging:
   config: 'classpath:log4j2-test.xml'

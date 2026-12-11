@@ -4,7 +4,7 @@
  * This software is the proprietary and confidential property of the author.
  * Unauthorized copying, distribution, or use is strictly prohibited.
  */
-package com.corusoft.bareo.bareobackend.testing.mocking.firebase;
+package com.corusoft.bareo.bareobackend.testing.dataset.mocking.firebase;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -16,4 +16,4 @@ import org.springframework.context.annotation.Import;
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
 @Import(FirebaseMockingConfiguration.class)
-public @interface EnableFirebaseMocks {}
+public @interface EnableFirebaseMocking {}

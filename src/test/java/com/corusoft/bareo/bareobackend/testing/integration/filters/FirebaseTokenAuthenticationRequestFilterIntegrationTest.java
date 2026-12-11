@@ -20,10 +20,11 @@ import com.corusoft.bareo.bareobackend.presentation.api.ApiResponse;
 import com.corusoft.bareo.bareobackend.presentation.dto.auth.request.GoogleLoginRequest;
 import com.corusoft.bareo.bareobackend.presentation.dto.auth.response.AuthenticatedUserResponse;
 import com.corusoft.bareo.bareobackend.testing.config.annotation.integration.E2EIntegrationTest;
-import com.corusoft.bareo.bareobackend.testing.dataset.TestUserDataset;
-import com.corusoft.bareo.bareobackend.testing.mocking.firebase.FirebaseAuthMock;
+import com.corusoft.bareo.bareobackend.testing.dataset.generator.TestUserDatasetGenerator;
+import com.corusoft.bareo.bareobackend.testing.dataset.mocking.firebase.FirebaseAuthMock;
 import com.corusoft.bareo.bareobackend.testing.utils.client.TestRestClient;
 import com.corusoft.bareo.bareobackend.testing.utils.client.TestRestClientBuilder;
+import com.corusoft.bareo.bareobackend.testing.utils.client.TestRestClientResponseUtils;
 
 import com.google.firebase.auth.FirebaseToken;
 
@@ -39,7 +40,7 @@ import org.springframework.test.web.servlet.client.RestTestClient.ResponseSpec;
 
 import static com.corusoft.bareo.bareobackend.application.usecase.authentication.GoogleLoginUseCase.DEFAULT_NEW_USER_CLAIMS;
 import static com.corusoft.bareo.bareobackend.infrastructure.config.security.SecurityConstants.PREFIX_BEARER_TOKEN;
-import static com.corusoft.bareo.bareobackend.testing.dataset.TestUserDataset.RAW_JWT_TOKEN;
+import static com.corusoft.bareo.bareobackend.testing.dataset.generator.TestUserDatasetGenerator.RAW_JWT_TOKEN;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -53,7 +54,7 @@ import static org.mockito.Mockito.when;
 @Import({FirebaseTokenAuthenticationRequestFilter.class})
 public class FirebaseTokenAuthenticationRequestFilterIntegrationTest {
     private static final String ENDPOINT = "/v1/auth/google";
-    private final User testUser = TestUserDataset.getTestUser();
+    private final User testUser = TestUserDatasetGenerator.getTestUser();
 
     @Autowired
     private TestRestClientBuilder testRestClientBuilder;
@@ -82,13 +83,14 @@ public class FirebaseTokenAuthenticationRequestFilterIntegrationTest {
                 .build();
         GoogleLoginRequest requestBody = new GoogleLoginRequest(RAW_JWT_TOKEN);
         ResponseSpec controllerResponse = testClient.post(ENDPOINT, requestBody);
-        controllerResponse.expectStatus().is2xxSuccessful();
-        ApiResponse<AuthenticatedUserResponse> apiResponse = controllerResponse
-                .returnResult(new ParameterizedTypeReference<ApiResponse<AuthenticatedUserResponse>>() {})
-                .getResponseBody();
 
         // Assert
-        assertAll(() -> assertNotNull(apiResponse));
+        String expectedLocationHeader =
+                "http://localhost/api/v1/users/" + testUser.getId().value();
+        TestRestClientResponseUtils.assertResponseIsCreated(
+                controllerResponse,
+                new ParameterizedTypeReference<ApiResponse<AuthenticatedUserResponse>>() {},
+                expectedLocationHeader);
     }
 
     @Test
@@ -99,7 +101,7 @@ public class FirebaseTokenAuthenticationRequestFilterIntegrationTest {
         when(firebaseService.getClaimsForUser(any(UserId.class))).thenReturn(DEFAULT_NEW_USER_CLAIMS);
         FirebaseToken firebaseToken = FirebaseAuthMock.mockFirebaseToken(testUser);
         when(authenticationService.verifyToken(RAW_JWT_TOKEN)).thenReturn(firebaseToken);
-        when(googleLoginUseCase.execute(any())).thenAnswer(invocation -> {
+        when(googleLoginUseCase.execute(any())).thenAnswer(_ -> {
             // Capture data from security context
             Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
             capturedAuthentication.set(authentication);

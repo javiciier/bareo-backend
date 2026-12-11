@@ -6,10 +6,9 @@
  */
 package com.corusoft.bareo.bareobackend.infrastructure.thirdparty.firebase;
 
-import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.Optional;
 
 import lombok.extern.slf4j.Slf4j;
@@ -46,18 +45,23 @@ public class FirebaseConfiguration {
         this.resourceLoader = resourceLoader;
     }
 
-    private FileInputStream readFirebaseCredentials() {
+    private InputStream readFirebaseCredentials() {
         try {
-            File credentialsFile = new File("firebase.json");
             Resource firebaseJsonResource = resourceLoader.getResource("file:" + FIREBASE_CREDENTIALS_FILE_NAME);
             if (!firebaseJsonResource.exists()) {
                 throw new FileNotFoundException(FIREBASE_CREDENTIALS_FILE_NAME);
             }
 
-            return new FileInputStream(credentialsFile);
-        } catch (FileNotFoundException e) {
+            return firebaseJsonResource.getInputStream();
+        } catch (IOException e) {
             logger.error("Could not read Firebase credentials file");
             throw new RuntimeException(e);
+        }
+    }
+
+    public GoogleCredentials getGoogleCredentials() throws IOException {
+        try (InputStream credentialsStream = readFirebaseCredentials()) {
+            return GoogleCredentials.fromStream(credentialsStream);
         }
     }
 
@@ -73,12 +77,12 @@ public class FirebaseConfiguration {
             return existingApp.get();
         }
 
-        // Initialize app
-        try (FileInputStream stream = readFirebaseCredentials()) {
-            firebaseOptionsBuilder.setCredentials(GoogleCredentials.fromStream(stream));
-        }
+        GoogleCredentials googleCredentials = getGoogleCredentials();
+        firebaseOptionsBuilder.setCredentials(googleCredentials);
 
+        // Initialize app
         FirebaseOptions firebaseOptions = firebaseOptionsBuilder.build();
+
         FirebaseApp initializedApp = FirebaseApp.initializeApp(firebaseOptions, APPLICATION_NAME);
         logger.debug("Firebase App '{}' initialized", initializedApp.getName());
 
