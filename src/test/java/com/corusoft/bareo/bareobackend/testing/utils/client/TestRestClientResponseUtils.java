@@ -159,12 +159,15 @@ public class TestRestClientResponseUtils {
         ApiErrorResponseBody errorBody = apiResponse.data();
 
         // Assertions over error
-        assertEquals(expectedStatus.getReasonPhrase(), errorBody.status());
-        assertEquals(expectedStatus.value(), errorBody.statusCode());
-        assertEquals(expectedException.getClass().getCanonicalName(), errorBody.exception());
+        assertEquals(expectedStatus.getReasonPhrase(), errorBody.status(), "Error status does not match");
+        assertEquals(expectedStatus.value(), errorBody.statusCode(), "Error status code does not match");
+        assertEquals(
+                expectedException.getClass().getCanonicalName(),
+                errorBody.exception(),
+                "Exception class does not match");
         if (expectedMessage != null) {
-            assertNotNull(errorBody.message());
-            assertEquals(expectedMessage, errorBody.message());
+            assertNotNull(errorBody.message(), "Error message is null");
+            assertEquals(expectedMessage, errorBody.message(), "Error message does not match");
         }
 
         return errorBody;

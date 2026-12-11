@@ -96,10 +96,16 @@ public class FirebaseConfigurationUnitTest {
         FirebaseApp firebaseAppBean = firebaseConfiguration.firebaseApp();
 
         // Assert
-        assertSame(firebaseAppMock, firebaseAppBean);
-        assertSame(firebaseAuthMock, firebaseConfiguration.firebaseAuth(firebaseAppBean));
-        assertSame(firestoreMock, firebaseConfiguration.firestore(firebaseAppBean));
-        assertSame(storageClientMock, firebaseConfiguration.storageClient(firebaseAppBean));
+        assertSame(firebaseAppMock, firebaseAppBean, "FirebaseApp beans do not match");
+        assertSame(
+                firebaseAuthMock,
+                firebaseConfiguration.firebaseAuth(firebaseAppBean),
+                "FirebaseAuth beans do not match");
+        assertSame(firestoreMock, firebaseConfiguration.firestore(firebaseAppBean), "Firestore beans do not match");
+        assertSame(
+                storageClientMock,
+                firebaseConfiguration.storageClient(firebaseAppBean),
+                "StorageClient beans do not match");
     }
 
     @Test
@@ -109,7 +115,10 @@ public class FirebaseConfigurationUnitTest {
         when(resourceMock.exists()).thenReturn(false);
 
         // Assert
-        assertThrows(RuntimeException.class, () -> firebaseConfiguration.firebaseApp());
+        assertThrows(
+                RuntimeException.class,
+                () -> firebaseConfiguration.firebaseApp(),
+                "Should fail to initialize FirebaseApp");
     }
 
     @Test
@@ -121,7 +130,10 @@ public class FirebaseConfigurationUnitTest {
         doThrow(new IOException("Mocked IOException")).when(resourceMock).getInputStream();
 
         // Assert
-        assertThrows(RuntimeException.class, () -> firebaseConfiguration.firebaseApp());
+        assertThrows(
+                RuntimeException.class,
+                () -> firebaseConfiguration.firebaseApp(),
+                "Should fail to initialize FirebaseApp");
     }
 
     @Test
@@ -134,6 +146,6 @@ public class FirebaseConfigurationUnitTest {
         FirebaseApp firebaseAppBean = firebaseConfiguration.firebaseApp();
 
         // assert
-        assertSame(firebaseAppMock, firebaseAppBean);
+        assertSame(firebaseAppMock, firebaseAppBean, "FirebaseApp should be the same");
     }
 }

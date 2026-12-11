@@ -120,11 +120,14 @@ public class FirebaseTokenAuthenticationRequestFilterIntegrationTest {
         // Assert
         Authentication authentication = capturedAuthentication.get();
         assertAll(
-                () -> assertNotNull(authentication),
-                () -> assertNotNull(authentication.getPrincipal()),
+                "Check authentication is persisted in SecurityContextHolder",
+                () -> assertNotNull(authentication, "Authentication should not be null"),
+                () -> assertNotNull(
+                        authentication.getPrincipal(), "Authentication Principal entity should not be null"),
                 () -> assertInstanceOf(FirebaseAuthenticatedUserDetails.class, authentication.getPrincipal()));
         FirebaseAuthenticatedUserDetails userDetails = (FirebaseAuthenticatedUserDetails) authentication.getPrincipal();
         assertAll(
+                "Check FirebaseAuthenticatedUserDetails properties stored in SecurityContextHolder",
                 () -> assertEquals(testUser.getId().value(), userDetails.getUid()),
                 () -> assertEquals(testUser.getEmail().value(), userDetails.getEmail()),
                 () -> assertNull(userDetails.getPassword()),
