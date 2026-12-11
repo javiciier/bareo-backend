@@ -31,43 +31,56 @@ public class UserAvatarUnitTest {
     @Test
     void when_isNull_then_fail() {
         NullPointerException exception = assertThrows(NullPointerException.class, () -> new UserAvatarVO(null));
-        assertEquals("Avatar URL cannot be null", exception.getMessage());
+        assertEquals("Avatar URL cannot be null", exception.getMessage(), "Avatar URL cannot be null");
     }
 
     @Test
     void when_isEmpty_then_fail() {
-        IllegalArgumentException exception =
-                assertThrows(IllegalArgumentException.class, () -> new UserAvatarVO(URI.create("")));
-        assertEquals("Avatar URL cannot be blank", exception.getMessage());
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class, () -> new UserAvatarVO(URI.create("")), "Avatar URL cannot be blank");
+        assertEquals("Avatar URL cannot be blank", exception.getMessage(), "Avatar URL cannot be blank");
     }
 
     @Test
     void when_isBlankString_then_fail() {
-        IllegalArgumentException exception =
-                assertThrows(IllegalArgumentException.class, () -> new UserAvatarVO(URI.create(" ")));
-        assertTrue(exception.getMessage().contains("Illegal character in path"));
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> new UserAvatarVO(URI.create(" ")),
+                "Avatar URL should not allow a blank value");
+        assertTrue(
+                exception.getMessage().contains("Illegal character in path"),
+                "Avatar URL should not allow a blank value");
     }
 
     @Test
     void when_toString_then_ok() {
-        assertEquals(RAW_DEFAULT_USER_AVATAR_URL, new UserAvatarVO(VALID_AVATAR_URI).toString());
+        assertEquals(
+                RAW_DEFAULT_USER_AVATAR_URL, new UserAvatarVO(VALID_AVATAR_URI).toString(), "Avatar URL are different");
     }
 
     @Test
     void when_equals_then_ok() {
-        assertEquals(new UserAvatarVO(VALID_AVATAR_URI), new UserAvatarVO(VALID_AVATAR_URI));
+        assertEquals(
+                new UserAvatarVO(VALID_AVATAR_URI), new UserAvatarVO(VALID_AVATAR_URI), "Avatar URL are different");
     }
 
     @Test
     void when_notEquals_then_fail() {
-        assertNotEquals(new UserAvatarVO(VALID_AVATAR_URI), new UserAvatarVO(ANOTHER_VALID_AVATAR_URI));
+        assertNotEquals(
+                new UserAvatarVO(VALID_AVATAR_URI),
+                new UserAvatarVO(ANOTHER_VALID_AVATAR_URI),
+                "Avatar URL are the same");
     }
 
     @Test
     void when_hasSpaces_then_fail() {
         IllegalArgumentException exception = assertThrows(
-                IllegalArgumentException.class, () -> new UserAvatarVO(URI.create(RAW_URI_WITH_SPACES_INVALID_URI)));
-        assertTrue(exception.getMessage().contains("Illegal character in authority"));
+                IllegalArgumentException.class,
+                () -> new UserAvatarVO(URI.create(RAW_URI_WITH_SPACES_INVALID_URI)),
+                "Avatar URL should not allow spaces");
+        assertTrue(
+                exception.getMessage().contains("Illegal character in authority"),
+                "Avatar URL should not allow spaces");
     }
 
     @Nested
@@ -81,34 +94,43 @@ public class UserAvatarUnitTest {
 
         @Test
         void when_isEmpty_then_fail() {
-            IllegalArgumentException exception =
-                    assertThrows(IllegalArgumentException.class, () -> UserAvatarVO.of(""));
-            assertEquals("Avatar URL cannot be blank", exception.getMessage());
+            IllegalArgumentException exception = assertThrows(
+                    IllegalArgumentException.class, () -> UserAvatarVO.of(""), "Avatar URL cannot be blank");
+            assertEquals("Avatar URL cannot be blank", exception.getMessage(), "Avatar URL cannot be blank");
         }
 
         @Test
         void when_isBlankString_then_fail() {
-            IllegalArgumentException exception =
-                    assertThrows(IllegalArgumentException.class, () -> UserAvatarVO.of(" "));
-            assertEquals("Avatar URL cannot be blank", exception.getMessage());
+            IllegalArgumentException exception = assertThrows(
+                    IllegalArgumentException.class, () -> UserAvatarVO.of(" "), "Avatar URL cannot be blank");
+            assertEquals("Avatar URL cannot be blank", exception.getMessage(), "Avatar URL cannot be blank");
         }
 
         @Test
         void when_stringHasSpacesInBetween_then_fail() {
             IllegalArgumentException exception = assertThrows(
-                    IllegalArgumentException.class, () -> UserAvatarVO.of(RAW_URI_WITH_SPACES_INVALID_URI));
-            assertTrue(exception.getMessage().contains("Avatar URL is invalid: " + RAW_URI_WITH_SPACES_INVALID_URI));
+                    IllegalArgumentException.class,
+                    () -> UserAvatarVO.of(RAW_URI_WITH_SPACES_INVALID_URI),
+                    "Avatar URL is invalid");
+            assertTrue(
+                    exception.getMessage().contains("Avatar URL is invalid: " + RAW_URI_WITH_SPACES_INVALID_URI),
+                    "Avatar URL is invalid");
         }
 
         @Test
         void when_equals_then_ok() {
-            assertEquals(UserAvatarVO.of(RAW_DEFAULT_USER_AVATAR_URL), UserAvatarVO.of(RAW_DEFAULT_USER_AVATAR_URL));
+            assertEquals(
+                    UserAvatarVO.of(RAW_DEFAULT_USER_AVATAR_URL),
+                    UserAvatarVO.of(RAW_DEFAULT_USER_AVATAR_URL),
+                    "Avatar URL should be equal");
         }
 
         @Test
         void when_notEquals_then_fail() {
             assertNotEquals(
-                    UserAvatarVO.of(RAW_DEFAULT_USER_AVATAR_URL), UserAvatarVO.of(RAW_OTHER_DEFAULT_USER_AVATAR_URL));
+                    UserAvatarVO.of(RAW_DEFAULT_USER_AVATAR_URL),
+                    UserAvatarVO.of(RAW_OTHER_DEFAULT_USER_AVATAR_URL),
+                    "Avatar URL should not be equal");
         }
     }
 }

@@ -22,33 +22,33 @@ public class UserIdUnitTest {
     @Test
     void when_isNull_then_fail() {
         NullPointerException exception = assertThrows(NullPointerException.class, () -> new UserId(null));
-        assertEquals("User ID cannot be null", exception.getMessage());
+        assertEquals("User ID cannot be null", exception.getMessage(), "User ID cannot be null");
     }
 
     @Test
     void when_isEmpty_then_fail() {
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> new UserId(""));
-        assertEquals("User ID cannot be blank", exception.getMessage());
+        assertEquals("User ID cannot be blank", exception.getMessage(), "User ID cannot be blank");
     }
 
     @Test
     void when_isBlankString_then_fail() {
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> new UserId("  "));
-        assertEquals("User ID cannot be blank", exception.getMessage());
+        assertEquals("User ID cannot be blank", exception.getMessage(), "User ID cannot be blank");
     }
 
     @Test
     void when_toString_then_ok() {
-        assertEquals(RAW_DEFAULT_USER_ID, new UserId(RAW_DEFAULT_USER_ID).toString());
+        assertEquals(RAW_DEFAULT_USER_ID, new UserId(RAW_DEFAULT_USER_ID).toString(), "User ID should be equal");
     }
 
     @Test
     void when_equals_then_ok() {
-        assertEquals(new UserId(RAW_DEFAULT_USER_ID), new UserId(RAW_DEFAULT_USER_ID));
+        assertEquals(new UserId(RAW_DEFAULT_USER_ID), new UserId(RAW_DEFAULT_USER_ID), "User IDs should be equal");
     }
 
     @Test
     void when_notEquals_then_fail() {
-        assertNotEquals(new UserId("0000"), new UserId("1111"));
+        assertNotEquals(new UserId("0000"), new UserId("1111"), "User IDs should not be equal");
     }
 }

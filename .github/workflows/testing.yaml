@@ -47,9 +47,9 @@ jobs:
           paths: ${{ github.workspace }}/target/site/jacoco/jacoco.xml
           token: ${{ secrets.GITHUB_TOKEN }}
           min-coverage-overall: 60
-          min-coverage-changed-files: 60
+          min-coverage-changed-files: 75
           update-comment: true
           comment-type: pr_comment
           pass-emoji: 👍
-          fail-emoji: 👎
+          fail-emoji: 🚩
           continue-on-error: true

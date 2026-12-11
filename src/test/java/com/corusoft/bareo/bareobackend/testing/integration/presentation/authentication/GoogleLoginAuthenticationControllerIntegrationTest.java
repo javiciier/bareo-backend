@@ -74,15 +74,18 @@ public class GoogleLoginAuthenticationControllerIntegrationTest {
         AuthenticatedUserResponse authenticatedUser = TestRestClientResponseUtils.assertResponseIsCreated(
                 controllerResponse, new ParameterizedTypeReference<>() {}, expectedLocationHeader);
         assertAll(
-                () -> assertNotNull(authenticatedUser.token()),
-                () -> assertEquals(RAW_JWT_TOKEN, authenticatedUser.token()));
+                "Check authenticated user response",
+                () -> assertNotNull(authenticatedUser.token(), "Token should not be null"),
+                () -> assertEquals(RAW_JWT_TOKEN, authenticatedUser.token(), "Token should be the same"));
         UserSummaryResponse userSummary = authenticatedUser.userSummary();
         assertAll(
-                () -> assertNotNull(authenticatedUser.userSummary()),
-                () -> assertEquals(userSummary.id(), testUser.getId().value()),
-                () -> assertEquals(userSummary.avatarUrl(), testUser.getAvatar().toString()),
-                () -> assertNull(userSummary.city()),
-                () -> assertNull(userSummary.username()));
+                "Check authenticated user summary",
+                () -> assertNotNull(authenticatedUser.userSummary(), "User summary should not be null"),
+                () -> assertEquals(userSummary.id(), testUser.getId().value(), "User id should be the same"),
+                () -> assertEquals(
+                        userSummary.avatarUrl(), testUser.getAvatar().toString(), "Avatar url should be the same"),
+                () -> assertNull(userSummary.city(), "City should be null"),
+                () -> assertNull(userSummary.username(), "Username should be null"));
     }
 
     @Test
