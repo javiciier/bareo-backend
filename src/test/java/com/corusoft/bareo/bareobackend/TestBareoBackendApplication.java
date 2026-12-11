@@ -6,15 +6,15 @@
  */
 package com.corusoft.bareo.bareobackend;
 
-import com.corusoft.bareo.bareobackend.config.TestcontainersConfiguration;
+import com.corusoft.bareo.bareobackend.testing.config.TestContainersConfiguration;
 
 import org.springframework.boot.SpringApplication;
 
 public class TestBareoBackendApplication {
 
-  static void main(String[] args) {
-    SpringApplication.from(BareoBackendApplication::main)
-        .with(TestcontainersConfiguration.class)
-        .run(args);
-  }
+    static void main(String[] args) {
+        SpringApplication.from(BareoBackendApplication::main)
+                .with(TestContainersConfiguration.class)
+                .run(args);
+    }
 }
