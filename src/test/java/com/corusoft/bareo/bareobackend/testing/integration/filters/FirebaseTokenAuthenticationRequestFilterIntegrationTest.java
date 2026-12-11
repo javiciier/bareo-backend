@@ -26,6 +26,7 @@ import com.corusoft.bareo.bareobackend.testing.utils.client.TestRestClient;
 import com.corusoft.bareo.bareobackend.testing.utils.client.TestRestClientBuilder;
 import com.corusoft.bareo.bareobackend.testing.utils.client.TestRestClientResponseUtils;
 
+import com.google.firebase.auth.FirebaseAuthException;
 import com.google.firebase.auth.FirebaseToken;
 
 import org.junit.jupiter.api.Test;
@@ -69,7 +70,7 @@ public class FirebaseTokenAuthenticationRequestFilterIntegrationTest {
     private GoogleLoginUseCase googleLoginUseCase;
 
     @Test
-    void when_doFilter_then_filterIsApplied() {
+    void when_doFilter_then_filterIsApplied() throws FirebaseAuthException {
         // Arrange
         when(firebaseService.getClaimsForUser(any(UserId.class))).thenReturn(DEFAULT_NEW_USER_CLAIMS);
         FirebaseToken firebaseToken = FirebaseAuthMock.mockFirebaseToken(testUser);
@@ -94,7 +95,7 @@ public class FirebaseTokenAuthenticationRequestFilterIntegrationTest {
     }
 
     @Test
-    void when_doFilter_then_securityContext_containsUserDetails() {
+    void when_doFilter_then_securityContext_containsUserDetails() throws FirebaseAuthException {
         AtomicReference<Authentication> capturedAuthentication = new AtomicReference<>();
 
         // Arrange

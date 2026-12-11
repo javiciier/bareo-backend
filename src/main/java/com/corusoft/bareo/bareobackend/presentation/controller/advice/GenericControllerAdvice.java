@@ -138,13 +138,13 @@ public class GenericControllerAdvice {
     // region Firebase exception handlers
 
     @ResponseBody
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     @ExceptionHandler(FirebaseAuthException.class)
     public ApiResponse<ApiErrorResponseBody> handleFirebaseAuthException(FirebaseAuthException ex) {
         logError(ex);
         String errorMessage = translator.generateMessage(ex);
 
-        return error(HttpStatus.BAD_REQUEST, errorMessage, ex);
+        return error(HttpStatus.INTERNAL_SERVER_ERROR, errorMessage, ex);
     }
 
     // endregion Firebase exception handlers

@@ -6,6 +6,9 @@
  */
 package com.corusoft.bareo.bareobackend.presentation.mapper.user;
 
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+
 import com.corusoft.bareo.bareobackend.domain.entity.user.User;
 import com.corusoft.bareo.bareobackend.domain.entity.user.vo.UserAvatarVO;
 import com.corusoft.bareo.bareobackend.domain.entity.user.vo.UsernameVO;
@@ -13,6 +16,7 @@ import com.corusoft.bareo.bareobackend.presentation.dto.user.response.UserSummar
 
 import static com.corusoft.bareo.bareobackend.shared.utils.mapper.ResponseMapperUtils.nullable;
 
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class UserResponseMapper {
 
     public static UserSummaryResponse toUserSummaryResponse(User entity) {

@@ -20,6 +20,8 @@ import com.corusoft.bareo.bareobackend.domain.exception.auth.ExpiredTokenExcepti
 import com.corusoft.bareo.bareobackend.domain.exception.auth.InvalidTokenException;
 import com.corusoft.bareo.bareobackend.infrastructure.thirdparty.firebase.FirebaseService;
 
+import com.google.firebase.auth.FirebaseAuthException;
+
 import org.springframework.stereotype.Service;
 
 import static com.corusoft.bareo.bareobackend.domain.shared.enums.UserRole.ROLE_BASIC;
@@ -43,7 +45,7 @@ public class GoogleLoginUseCase {
         this.firebaseService = firebaseService;
     }
 
-    public GoogleLoginUseCaseResult execute(GoogleLoginUseCaseCommand command) {
+    public GoogleLoginUseCaseResult execute(GoogleLoginUseCaseCommand command) throws FirebaseAuthException {
         logger.trace("Executing {}", getClass().getSimpleName());
 
         User authenticatedUser = authenticateToken(command);
@@ -64,10 +66,10 @@ public class GoogleLoginUseCase {
     }
 
     private User authenticateToken(GoogleLoginUseCaseCommand command)
-            throws IllegalArgumentException, ExpiredTokenException, InvalidTokenException {
+            throws IllegalArgumentException, ExpiredTokenException, InvalidTokenException, FirebaseAuthException {
         try {
             return authenticationService.authenticateUserWithToken(command.token());
-        } catch (IllegalArgumentException | ExpiredTokenException | InvalidTokenException e) {
+        } catch (IllegalArgumentException | ExpiredTokenException | InvalidTokenException | FirebaseAuthException e) {
             logger.error("Cannot authenticate user with token", e);
             throw e;
         }

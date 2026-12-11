@@ -37,7 +37,7 @@ jobs:
           cache: 'maven'
 
       - name: 🏗️ Build and Execute tests
-        run: mvn clean verify -B -U -P'testing,!development'
+        run: mvn clean verify -B -P'testing,!development'
 
       - name: 📊 JaCoCo Coverage Report
         id: jacoco

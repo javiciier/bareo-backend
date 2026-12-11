@@ -22,6 +22,8 @@ import com.corusoft.bareo.bareobackend.testing.utils.client.TestRestClient;
 import com.corusoft.bareo.bareobackend.testing.utils.client.TestRestClientBuilder;
 import com.corusoft.bareo.bareobackend.testing.utils.client.TestRestClientResponseUtils;
 
+import com.google.firebase.auth.AuthErrorCode;
+import com.google.firebase.auth.FirebaseAuthException;
 import com.google.firebase.auth.FirebaseToken;
 import com.google.firebase.auth.UserRecord;
 
@@ -36,6 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
 
 @E2EIntegrationTest
@@ -53,7 +56,7 @@ public class GoogleLoginAuthenticationControllerIntegrationTest {
     private FirebaseService firebaseService;
 
     @Test
-    void when_googleLogin_then_created() {
+    void when_googleLogin_then_created() throws FirebaseAuthException {
         // Arrange
         FirebaseToken firebaseToken = FirebaseAuthMock.mockFirebaseToken(testUser);
         UserRecord userRecord = FirebaseAuthMock.mockUserRecord(testUser);
@@ -83,7 +86,7 @@ public class GoogleLoginAuthenticationControllerIntegrationTest {
     }
 
     @Test
-    void when_googleLogin_expiredToken_then_unauthorized() {
+    void when_googleLogin_expiredToken_then_unauthorized() throws FirebaseAuthException {
         // Arrange
         ExpiredTokenException expectedException = new ExpiredTokenException();
         when(firebaseService.verifyToken(RAW_JWT_TOKEN)).thenThrow(expectedException);
@@ -100,7 +103,7 @@ public class GoogleLoginAuthenticationControllerIntegrationTest {
     }
 
     @Test
-    void when_googleLogin_invalidToken_then_unauthorized() {
+    void when_googleLogin_invalidToken_then_unauthorized() throws FirebaseAuthException {
         // Arrange
         InvalidTokenException expectedException = new InvalidTokenException();
         when(firebaseService.verifyToken(RAW_JWT_TOKEN)).thenThrow(expectedException);
@@ -117,7 +120,7 @@ public class GoogleLoginAuthenticationControllerIntegrationTest {
     }
 
     @Test
-    void when_googleLogin_nonExistentUser_then_notFound() {
+    void when_googleLogin_nonExistentUser_then_notFound() throws FirebaseAuthException {
         // Arrange
         UserNotFoundException expectedException = new UserNotFoundException(testUser.getId());
         FirebaseToken firebaseToken = FirebaseAuthMock.mockFirebaseToken(testUser);
@@ -133,5 +136,23 @@ public class GoogleLoginAuthenticationControllerIntegrationTest {
         String expectedErrorMessage = messageTranslator.generateMessage(expectedException);
         TestRestClientResponseUtils.assertResponseIsNotFound(
                 controllerResponse, expectedException, expectedErrorMessage);
+    }
+
+    @Test
+    void when_googleLogin_unexpectedFirebaseException_then_internalServerError() throws FirebaseAuthException {
+        // Arrange
+        FirebaseAuthException firebaseException =
+                FirebaseAuthMock.mockFirebaseAuthException(AuthErrorCode.REVOKED_ID_TOKEN);
+        doThrow(firebaseException).when(firebaseService).verifyToken(RAW_JWT_TOKEN);
+
+        // Act
+        TestRestClient testClient = testRestClientBuilder.build();
+        GoogleLoginRequest requestBody = new GoogleLoginRequest(RAW_JWT_TOKEN);
+        ResponseSpec controllerResponse = testClient.post(ENDPOINT, requestBody);
+
+        // Assert
+        String expectedErrorMessage = messageTranslator.generateMessage(firebaseException);
+        TestRestClientResponseUtils.assertResponseIsInternalServerError(
+                controllerResponse, firebaseException, expectedErrorMessage);
     }
 }

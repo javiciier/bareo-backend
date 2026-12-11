@@ -25,6 +25,7 @@ import com.corusoft.bareo.bareobackend.domain.shared.enums.UserRole;
 import com.corusoft.bareo.bareobackend.infrastructure.thirdparty.firebase.FirebaseService;
 import com.corusoft.bareo.bareobackend.infrastructure.thirdparty.firebase.security.FirebaseAuthenticatedUserDetails;
 
+import com.google.firebase.auth.FirebaseAuthException;
 import com.google.firebase.auth.FirebaseToken;
 
 import org.jspecify.annotations.NonNull;
@@ -74,6 +75,9 @@ public class FirebaseTokenAuthenticationRequestFilter extends OncePerRequestFilt
         } catch (BadCredentialsException e) {
             logger.error("Unexpected error when extracting token from request: {}", e.getMessage());
             throw e;
+        } catch (FirebaseAuthException e) {
+            logger.error("Unexpected error when verifying token: {}", authorizationHeaderToken);
+            throw new RuntimeException(e);
         }
 
         SecurityContextHolder.getContext().setAuthentication(authToken);

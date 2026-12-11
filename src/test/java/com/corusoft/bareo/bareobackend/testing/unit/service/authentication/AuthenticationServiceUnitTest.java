@@ -150,7 +150,7 @@ public class AuthenticationServiceUnitTest {
             AuthenticationService authService = new AuthenticationService(firebaseService);
 
             // Assert
-            assertThrows(InvalidTokenException.class, () -> authService.authenticateUserWithToken(RAW_JWT_TOKEN));
+            assertThrows(FirebaseAuthException.class, () -> authService.authenticateUserWithToken(RAW_JWT_TOKEN));
         }
     }
 

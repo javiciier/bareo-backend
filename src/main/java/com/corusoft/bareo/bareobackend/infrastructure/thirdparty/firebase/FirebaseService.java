@@ -45,7 +45,7 @@ public class FirebaseService {
     }
 
     public FirebaseToken verifyToken(String token)
-            throws IllegalArgumentException, ExpiredTokenException, InvalidTokenException {
+            throws IllegalArgumentException, ExpiredTokenException, InvalidTokenException, FirebaseAuthException {
         try {
             return firebaseAuth.verifyIdToken(token, true);
         } catch (FirebaseAuthException e) {
@@ -62,7 +62,8 @@ public class FirebaseService {
                 throw new InvalidTokenException();
             }
 
-            throw new InvalidTokenException();
+            logger.error("Unexpected Firebase Auth error:", e);
+            throw e;
         }
     }
 

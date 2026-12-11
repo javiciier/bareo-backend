@@ -97,6 +97,20 @@ public class TestRestClientResponseUtils {
     // endregion 4XX RESPONSES
 
     // region 5XX RESPONSES
+
+    public static ApiErrorResponseBody assertResponseIsInternalServerError(
+            ResponseSpec response, Exception expectedException) {
+        return assertResponseIsInternalServerError(response, expectedException, null);
+    }
+
+    public static ApiErrorResponseBody assertResponseIsInternalServerError(
+            ResponseSpec response, Exception expectedException, String expectedErrorMessage) {
+        assertApiResponseIsError(response, HttpStatus.INTERNAL_SERVER_ERROR);
+
+        return toApiErrorResponseBody(
+                response, HttpStatus.INTERNAL_SERVER_ERROR, expectedException, expectedErrorMessage);
+    }
+
     // endregion 5XX RESPONSES
 
     // region AUXILIAR METHODS

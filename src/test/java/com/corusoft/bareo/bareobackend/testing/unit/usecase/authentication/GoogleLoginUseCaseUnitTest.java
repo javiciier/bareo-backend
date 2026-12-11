@@ -22,6 +22,8 @@ import com.corusoft.bareo.bareobackend.infrastructure.thirdparty.firebase.Fireba
 import com.corusoft.bareo.bareobackend.testing.config.annotation.unit.UseCaseUnitTest;
 import com.corusoft.bareo.bareobackend.testing.dataset.generator.TestUserDatasetGenerator;
 
+import com.google.firebase.auth.FirebaseAuthException;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
@@ -58,7 +60,7 @@ public class GoogleLoginUseCaseUnitTest {
     }
 
     @Test
-    public void when_login_then_ok() {
+    public void when_login_then_ok() throws FirebaseAuthException {
         // Arrange
         when(authServiceMock.authenticateUserWithToken(any(String.class))).thenReturn(testUser);
         when(firebaseServiceMock.getClaimsForUser(any(UserId.class))).thenReturn(DEFAULT_NEW_USER_CLAIMS);
@@ -81,7 +83,7 @@ public class GoogleLoginUseCaseUnitTest {
     }
 
     @Test
-    public void when_loginNonExistenUserInFirebase_then_fail() {
+    public void when_loginNonExistenUserInFirebase_then_fail() throws FirebaseAuthException {
         // Arrange
         when(authServiceMock.authenticateUserWithToken(any(String.class)))
                 .thenThrow(new UserNotFoundException(testUser.getId()));
@@ -96,7 +98,8 @@ public class GoogleLoginUseCaseUnitTest {
     }
 
     @Test
-    public void when_loginUserExistentInFirebase_and_userNotExistentInDatabase_then_persistUser() {
+    public void when_loginUserExistentInFirebase_and_userNotExistentInDatabase_then_persistUser()
+            throws FirebaseAuthException {
         // Arrange
         when(authServiceMock.authenticateUserWithToken(any(String.class))).thenReturn(testUser);
         when(firebaseServiceMock.getClaimsForUser(any(UserId.class))).thenReturn(DEFAULT_NEW_USER_CLAIMS);
@@ -113,7 +116,7 @@ public class GoogleLoginUseCaseUnitTest {
     }
 
     @Test
-    public void when_userClaimsAreEmpty_then_fail() {
+    public void when_userClaimsAreEmpty_then_fail() throws FirebaseAuthException {
         // Arrange
         when(authServiceMock.authenticateUserWithToken(any(String.class))).thenReturn(testUser);
         when(firebaseServiceMock.getClaimsForUser(any(UserId.class))).thenReturn(Collections.emptyMap());
@@ -129,7 +132,7 @@ public class GoogleLoginUseCaseUnitTest {
     }
 
     @Test
-    public void when_savingUserInDatabaseFails_then_fail() {
+    public void when_savingUserInDatabaseFails_then_fail() throws FirebaseAuthException {
         // Arrange
         when(authServiceMock.authenticateUserWithToken(any(String.class))).thenReturn(testUser);
         when(firebaseServiceMock.getClaimsForUser(any(UserId.class))).thenReturn(DEFAULT_NEW_USER_CLAIMS);
@@ -147,7 +150,7 @@ public class GoogleLoginUseCaseUnitTest {
     }
 
     @Test
-    public void when_userHasInvalidToken_then_fail() {
+    public void when_userHasInvalidToken_then_fail() throws FirebaseAuthException {
         // Arrange
         when(authServiceMock.authenticateUserWithToken(any(String.class))).thenThrow(new InvalidTokenException());
 
@@ -161,7 +164,7 @@ public class GoogleLoginUseCaseUnitTest {
     }
 
     @Test
-    public void when_userHasExpiredToken_then_fail() {
+    public void when_userHasExpiredToken_then_fail() throws FirebaseAuthException {
         // Arrange
         when(authServiceMock.authenticateUserWithToken(any(String.class))).thenThrow(new ExpiredTokenException());
 

@@ -166,7 +166,7 @@ public class FirebaseServiceUnitTest {
             FirebaseService firebaseService = new FirebaseService(firebaseAuthMock);
 
             // Assert
-            assertThrows(InvalidTokenException.class, () -> firebaseService.verifyToken(RAW_JWT_TOKEN));
+            assertThrows(FirebaseAuthException.class, () -> firebaseService.verifyToken(RAW_JWT_TOKEN));
         }
     }
 

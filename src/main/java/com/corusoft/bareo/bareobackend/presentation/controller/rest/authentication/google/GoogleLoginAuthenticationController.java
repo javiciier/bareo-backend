@@ -20,6 +20,8 @@ import com.corusoft.bareo.bareobackend.presentation.dto.auth.request.GoogleLogin
 import com.corusoft.bareo.bareobackend.presentation.dto.auth.response.AuthenticatedUserResponse;
 import com.corusoft.bareo.bareobackend.presentation.mapper.auth.AuthenticationResponseMapper;
 
+import com.google.firebase.auth.FirebaseAuthException;
+
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -42,7 +44,7 @@ public class GoogleLoginAuthenticationController {
 
     @PostMapping(path = "", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ApiResponse<AuthenticatedUserResponse>> loginWithGoogle(
-            @Valid @RequestBody GoogleLoginRequest request) {
+            @Valid @RequestBody GoogleLoginRequest request) throws FirebaseAuthException {
         // Authenticate with provider
         GoogleLoginUseCaseCommand command = new GoogleLoginUseCaseCommand(request.idToken());
         GoogleLoginUseCaseResult result = googleLoginUseCase.execute(command);
