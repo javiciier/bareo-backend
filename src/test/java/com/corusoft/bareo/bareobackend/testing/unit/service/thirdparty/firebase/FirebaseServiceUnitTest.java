@@ -349,7 +349,7 @@ public class FirebaseServiceUnitTest {
 
     @Nested
     class AssignClaimsToUser {
-        private final int MAX_CUSTOM_CLAIMS_ALLOWED_SIZE = 1000;
+        private static final int MAX_CUSTOM_CLAIMS_ALLOWED_SIZE = 1000;
 
         @Test
         void when_assignClaimsToUser_then_ok() throws FirebaseAuthException {

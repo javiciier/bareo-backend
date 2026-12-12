@@ -29,7 +29,6 @@ public class TestRestClientBuilder {
     private boolean applySpringSecurity = false;
     private final Map<String, Object> requestAttributes = new HashMap<>();
     private final HttpHeaders defaultHeaders = new HttpHeaders();
-    private Locale locale;
 
     private final WebApplicationContext webApplicationContext;
 
@@ -53,7 +52,7 @@ public class TestRestClientBuilder {
                 .defaultHeaders(httpHeaders -> httpHeaders.putAll(defaultHeaders))
                 .build();
 
-        return new TestRestClient(restTestClient, locale);
+        return new TestRestClient(restTestClient);
     }
 
     public TestRestClientBuilder withSpringSecurity() {
@@ -67,7 +66,7 @@ public class TestRestClientBuilder {
     }
 
     public TestRestClientBuilder withHeader(String name, String value) {
-        this.defaultHeaders.add(name, value);
+        this.defaultHeaders.set(name, value);
         return this;
     }
 
@@ -76,7 +75,6 @@ public class TestRestClientBuilder {
     }
 
     public TestRestClientBuilder withLocale(Locale locale) {
-        this.locale = locale;
-        return this;
+        return withHeader(HttpHeaders.ACCEPT_LANGUAGE, locale.toLanguageTag());
     }
 }

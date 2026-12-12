@@ -6,6 +6,7 @@
  */
 package com.corusoft.bareo.bareobackend.testing.integration.filters;
 
+import java.util.Locale;
 import java.util.concurrent.atomic.AtomicReference;
 
 import com.corusoft.bareo.bareobackend.application.service.authentication.AuthenticationService;
@@ -29,7 +30,8 @@ import com.corusoft.bareo.bareobackend.testing.utils.client.TestRestClientRespon
 import com.google.firebase.auth.FirebaseAuthException;
 import com.google.firebase.auth.FirebaseToken;
 
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.ParameterizedTypeReference;
@@ -69,8 +71,9 @@ public class FirebaseTokenAuthenticationRequestFilterIntegrationTest {
     @MockitoBean
     private GoogleLoginUseCase googleLoginUseCase;
 
-    @Test
-    void when_doFilter_then_filterIsApplied() throws FirebaseAuthException {
+    @ParameterizedTest
+    @MethodSource("com.corusoft.bareo.bareobackend.testing.config.ControllerTestConfiguration#supportedLocales")
+    void when_doFilter_then_filterIsApplied(Locale locale) throws FirebaseAuthException {
         // Arrange
         when(firebaseService.getClaimsForUser(any(UserId.class))).thenReturn(DEFAULT_NEW_USER_CLAIMS);
         FirebaseToken firebaseToken = FirebaseAuthMock.mockFirebaseToken(testUser);
@@ -80,6 +83,7 @@ public class FirebaseTokenAuthenticationRequestFilterIntegrationTest {
         // Act
         TestRestClient testClient = testRestClientBuilder
                 .withSpringSecurity()
+                .withLocale(locale)
                 .withHeader(HttpHeaders.AUTHORIZATION, PREFIX_BEARER_TOKEN + RAW_JWT_TOKEN)
                 .build();
         GoogleLoginRequest requestBody = new GoogleLoginRequest(RAW_JWT_TOKEN);
@@ -94,8 +98,9 @@ public class FirebaseTokenAuthenticationRequestFilterIntegrationTest {
                 expectedLocationHeader);
     }
 
-    @Test
-    void when_doFilter_then_securityContext_containsUserDetails() throws FirebaseAuthException {
+    @ParameterizedTest
+    @MethodSource("com.corusoft.bareo.bareobackend.testing.config.ControllerTestConfiguration#supportedLocales")
+    void when_doFilter_then_securityContext_containsUserDetails(Locale locale) throws FirebaseAuthException {
         AtomicReference<Authentication> capturedAuthentication = new AtomicReference<>();
 
         // Arrange
@@ -112,6 +117,7 @@ public class FirebaseTokenAuthenticationRequestFilterIntegrationTest {
         // Act
         TestRestClient testClient = testRestClientBuilder
                 .withSpringSecurity()
+                .withLocale(locale)
                 .withHeader(HttpHeaders.AUTHORIZATION, PREFIX_BEARER_TOKEN + RAW_JWT_TOKEN)
                 .build();
         GoogleLoginRequest requestBody = new GoogleLoginRequest(RAW_JWT_TOKEN);

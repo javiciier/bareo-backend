@@ -6,6 +6,8 @@
  */
 package com.corusoft.bareo.bareobackend.presentation.controller.advice;
 
+import java.util.Locale;
+
 import lombok.ToString;
 import lombok.extern.slf4j.Slf4j;
 
@@ -50,9 +52,10 @@ public class DomainControllerAdvice {
     @ResponseBody
     @ResponseStatus(HttpStatus.UNAUTHORIZED)
     @ExceptionHandler({UnauthorizedActionException.class})
-    public ApiResponse<ApiErrorResponseBody> handleInsufficientPermissionsException(UnauthorizedActionException ex) {
+    public ApiResponse<ApiErrorResponseBody> handleInsufficientPermissionsException(
+            UnauthorizedActionException ex, Locale locale) {
         logError(ex);
-        String errorMessage = translator.generateMessage(ex);
+        String errorMessage = translator.generateMessage(ex, locale);
 
         return error(HttpStatus.UNAUTHORIZED, errorMessage, ex);
     }
@@ -60,9 +63,9 @@ public class DomainControllerAdvice {
     @ResponseBody
     @ResponseStatus(HttpStatus.UNAUTHORIZED)
     @ExceptionHandler({InvalidTokenException.class})
-    public ApiResponse<ApiErrorResponseBody> handleInvalidTokenException(InvalidTokenException ex) {
+    public ApiResponse<ApiErrorResponseBody> handleInvalidTokenException(InvalidTokenException ex, Locale locale) {
         logError(ex);
-        String errorMessage = translator.generateMessage(ex);
+        String errorMessage = translator.generateMessage(ex, locale);
 
         return error(HttpStatus.UNAUTHORIZED, errorMessage, ex);
     }
@@ -70,9 +73,9 @@ public class DomainControllerAdvice {
     @ResponseBody
     @ResponseStatus(HttpStatus.UNAUTHORIZED)
     @ExceptionHandler({ExpiredTokenException.class})
-    public ApiResponse<ApiErrorResponseBody> handleExpiredTokenException(ExpiredTokenException ex) {
+    public ApiResponse<ApiErrorResponseBody> handleExpiredTokenException(ExpiredTokenException ex, Locale locale) {
         logError(ex);
-        String errorMessage = translator.generateMessage(ex);
+        String errorMessage = translator.generateMessage(ex, locale);
 
         return error(HttpStatus.UNAUTHORIZED, errorMessage, ex);
     }
@@ -80,9 +83,9 @@ public class DomainControllerAdvice {
     @ResponseBody
     @ResponseStatus(HttpStatus.NOT_FOUND)
     @ExceptionHandler({UserNotFoundException.class})
-    public ApiResponse<ApiErrorResponseBody> handleUserNotFoundException(UserNotFoundException ex) {
+    public ApiResponse<ApiErrorResponseBody> handleUserNotFoundException(UserNotFoundException ex, Locale locale) {
         logError(ex);
-        String errorMessage = translator.generateMessage(ex);
+        String errorMessage = translator.generateMessage(ex, locale);
 
         return error(HttpStatus.NOT_FOUND, errorMessage, ex);
     }

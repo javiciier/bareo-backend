@@ -7,6 +7,7 @@
 package com.corusoft.bareo.bareobackend.presentation.controller.advice;
 
 import java.util.List;
+import java.util.Locale;
 
 import lombok.ToString;
 import lombok.extern.slf4j.Slf4j;
@@ -89,13 +90,14 @@ public class GenericControllerAdvice {
     @ResponseBody
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ApiResponse<ApiErrorResponseBody> handleMethodArgumentNotValid(MethodArgumentNotValidException ex) {
+    public ApiResponse<ApiErrorResponseBody> handleMethodArgumentNotValid(
+            MethodArgumentNotValidException ex, Locale locale) {
         logError(ex);
 
         List<ApiValidationErrorDetails> errorsList = ex.getBindingResult().getFieldErrors().stream()
                 .map(ApiValidationErrorDetails::new)
                 .toList();
-        String errorMessage = translator.generateMessage(ex);
+        String errorMessage = translator.generateMessage(ex, locale);
 
         return error(HttpStatus.BAD_REQUEST, errorMessage, ex, errorsList);
     }
@@ -104,11 +106,11 @@ public class GenericControllerAdvice {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     @ExceptionHandler(MissingServletRequestParameterException.class)
     public ApiResponse<ApiErrorResponseBody> handleMissingServletRequestParameterException(
-            MissingServletRequestParameterException ex) {
+            MissingServletRequestParameterException ex, Locale locale) {
         logError(ex);
 
         Object[] args = {ex.getParameterName(), ex.getParameterType()};
-        String errorMessage = translator.generateMessage(ex.getClass().getName(), args);
+        String errorMessage = translator.generateMessage(ex.getClass().getName(), args, locale);
 
         return error(HttpStatus.BAD_REQUEST, errorMessage, ex);
     }
@@ -116,9 +118,10 @@ public class GenericControllerAdvice {
     @ResponseBody
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ApiResponse<ApiErrorResponseBody> handleHttpMessageNotReadableException(HttpMessageNotReadableException ex) {
+    public ApiResponse<ApiErrorResponseBody> handleHttpMessageNotReadableException(
+            HttpMessageNotReadableException ex, Locale locale) {
         logError(ex);
-        String errorMessage = translator.generateMessage(ex);
+        String errorMessage = translator.generateMessage(ex, locale);
 
         return error(HttpStatus.BAD_REQUEST, errorMessage, ex);
     }
@@ -126,9 +129,9 @@ public class GenericControllerAdvice {
     @ResponseBody
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     @ExceptionHandler(BadCredentialsException.class)
-    public ApiResponse<ApiErrorResponseBody> handleBadCredentialsException(BadCredentialsException ex) {
+    public ApiResponse<ApiErrorResponseBody> handleBadCredentialsException(BadCredentialsException ex, Locale locale) {
         logError(ex);
-        String errorMessage = translator.generateMessage(ex);
+        String errorMessage = translator.generateMessage(ex, locale);
 
         return error(HttpStatus.BAD_REQUEST, errorMessage, ex);
     }
@@ -140,9 +143,9 @@ public class GenericControllerAdvice {
     @ResponseBody
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     @ExceptionHandler(FirebaseAuthException.class)
-    public ApiResponse<ApiErrorResponseBody> handleFirebaseAuthException(FirebaseAuthException ex) {
+    public ApiResponse<ApiErrorResponseBody> handleFirebaseAuthException(FirebaseAuthException ex, Locale locale) {
         logError(ex);
-        String errorMessage = translator.generateMessage(ex);
+        String errorMessage = translator.generateMessage(ex, locale);
 
         return error(HttpStatus.INTERNAL_SERVER_ERROR, errorMessage, ex);
     }

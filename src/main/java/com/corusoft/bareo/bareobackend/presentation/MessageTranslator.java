@@ -42,13 +42,35 @@ public class MessageTranslator {
     }
 
     /**
-     * Returns the translation for the given {@code key}.
+     * Returns the translation for the given {@link DomainException}.
      *
-     * @param key Key of the message to translate
+     * @param e Exception to translate
+     * @param locale Locale to use for the translation
+     * @return The translated message for the given exception
+     */
+    public String generateMessage(DomainException e, Locale locale) {
+        return generateMessage(e.getI18nKey(), e.getI18nArgs(), locale);
+    }
+
+    /**
+     * Returns the translation for the given {@code exception}.
+     *
+     * @param e Exception to translate
      * @return The translated message
      */
     public String generateMessage(Exception e) {
         return generateMessage(e.getClass().getName(), null);
+    }
+
+    /**
+     * Returns the translation for the given {@code exception}.
+     *
+     * @param e Exception to translate
+     * @param locale Locale to use for the translation
+     * @return The translated message
+     */
+    public String generateMessage(Exception e, Locale locale) {
+        return generateMessage(e.getClass().getName(), null, locale);
     }
 
     /**

@@ -6,6 +6,10 @@
  */
 package com.corusoft.bareo.bareobackend.testing.config;
 
+import java.util.Locale;
+import java.util.stream.Stream;
+
+import com.corusoft.bareo.bareobackend.infrastructure.config.i18n.LocalizationConfiguration;
 import com.corusoft.bareo.bareobackend.testing.utils.client.TestRestClientBuilder;
 
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
@@ -21,5 +25,9 @@ public class ControllerTestConfiguration {
     @Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE) // Create new instance each time it is called
     public TestRestClientBuilder testRestClientBuilder(WebApplicationContext webApplicationContext) {
         return new TestRestClientBuilder(webApplicationContext);
+    }
+
+    public static Stream<Locale> supportedLocales() {
+        return LocalizationConfiguration.supportedLocalesStream();
     }
 }

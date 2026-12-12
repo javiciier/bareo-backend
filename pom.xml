@@ -191,7 +191,6 @@
     <dependency>
     	<groupId>org.projectlombok</groupId>
     	<artifactId>lombok</artifactId>
-    	<optional>true</optional>
     </dependency>
     <dependency>
       <groupId>org.locationtech.jts</groupId>
@@ -252,6 +251,7 @@
             <path>
               <groupId>org.projectlombok</groupId>
               <artifactId>lombok</artifactId>
+              <version>${lombok.version}</version>
             </path>
           </annotationProcessorPaths>
         </configuration>
@@ -261,7 +261,6 @@
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-help-plugin</artifactId>
-        <version>${maven-help-plugin.version}</version>
         <inherited>false</inherited>
         <executions>
           <execution>
@@ -329,7 +328,7 @@
             </includes>
             <!-- Palantir Java Style -->
             <palantirJavaFormat>
-              <formatJavadoc>true</formatJavadoc>º
+              <formatJavadoc>true</formatJavadoc>
             </palantirJavaFormat>
             <expandWildcardImports/>
             <shortenFullyQualifiedTypes />
@@ -524,7 +523,6 @@
             <artifactId>spring-boot-maven-plugin</artifactId>
             <configuration>
               <classifier/>
-              <finalName>${project.build.finalName}</finalName>
               <layout>JAR</layout>
               <mainClass>com.corusoft.bareo.bareobackend.BareoBackendApplication</mainClass>
               <excludeDockerCompose>true</excludeDockerCompose>
@@ -560,7 +558,6 @@
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-enforcer-plugin</artifactId>
-            <version>${maven-enforcer-plugin.version}</version>
             <configuration>
               <rules combine.children="append">
                 <banDuplicatePomDependencyVersions/>
@@ -573,7 +570,7 @@
                   <version>[25,)</version>
                 </requireJavaVersion>
                 <requireMavenVersion>
-                  <version>[3.9,4.0)</version>
+                  <version>[3.10,4.0)</version>
                 </requireMavenVersion>
                 <requirePluginVersions>
                   <message>

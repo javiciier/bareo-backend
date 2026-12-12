@@ -2,9 +2,8 @@
 
 SCRIPTS_PATH="./dev_tools"
 GIT_SCRIPTS_PATH="$SCRIPTS_PATH/git"
-BUILD_SCRIPTS_PATH="$SCRIPTS_PATH/build"
 
-echo "⚙️ 🧑🏻‍💻️ Setting up development environment...🧑🏻‍💻⚙️\n"
+printf "⚙️ 🧑🏻‍💻️ Setting up development environment...🧑🏻‍💻⚙️\n"
 
 chmod -R +x "$SCRIPTS_PATH"
 

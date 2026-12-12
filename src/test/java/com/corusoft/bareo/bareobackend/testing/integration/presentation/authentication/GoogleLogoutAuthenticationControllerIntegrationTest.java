@@ -18,7 +18,8 @@ import com.corusoft.bareo.bareobackend.testing.utils.client.TestRestClient;
 import com.corusoft.bareo.bareobackend.testing.utils.client.TestRestClientBuilder;
 import com.corusoft.bareo.bareobackend.testing.utils.client.TestRestClientResponseUtils;
 
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.client.RestTestClient.ResponseSpec;
@@ -40,22 +41,26 @@ public class GoogleLogoutAuthenticationControllerIntegrationTest {
     @MockitoBean
     private AuthenticationService authServiceMock;
 
-    @Test
-    void when_googleLogout_then_ok() {
+    @ParameterizedTest
+    @MethodSource("com.corusoft.bareo.bareobackend.testing.config.ControllerTestConfiguration#supportedLocales")
+    void when_googleLogout_then_ok(Locale locale) {
         // Arrange
         doNothing().when(authServiceMock).revokeAuthentication(testUser.getId());
 
         // Act
-        TestRestClient testClient =
-                testRestClientBuilder.withUserIdAttribute(testUser.getId()).build();
+        TestRestClient testClient = testRestClientBuilder
+                .withUserIdAttribute(testUser.getId())
+                .withLocale(locale)
+                .build();
         ResponseSpec controllerResponse = testClient.post(ENDPOINT);
 
         // Assert
         TestRestClientResponseUtils.assertResponseIsOk(controllerResponse);
     }
 
-    @Test
-    void when_googleLogout_invalidToken_then_BadRequest() {
+    @ParameterizedTest
+    @MethodSource("com.corusoft.bareo.bareobackend.testing.config.ControllerTestConfiguration#supportedLocales")
+    void when_googleLogout_invalidToken_then_BadRequest(Locale locale) {
         // Arrange
         InvalidTokenException expectedException = new InvalidTokenException();
         doThrow(expectedException).when(authServiceMock).revokeAuthentication(testUser.getId());
@@ -63,12 +68,12 @@ public class GoogleLogoutAuthenticationControllerIntegrationTest {
         // Act
         TestRestClient testClient = testRestClientBuilder
                 .withUserIdAttribute(testUser.getId())
-                .withLocale(Locale.of("es", "ES"))
+                .withLocale(locale)
                 .build();
         ResponseSpec controllerResponse = testClient.post(ENDPOINT);
 
         // Assert
-        String expectedErrorMessage = messageTranslator.generateMessage(expectedException);
+        String expectedErrorMessage = messageTranslator.generateMessage(expectedException, locale);
         TestRestClientResponseUtils.assertResponseIsUnauthorized(
                 controllerResponse, expectedException, expectedErrorMessage);
     }

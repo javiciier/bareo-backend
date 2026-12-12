@@ -1,8 +1,6 @@
 spring:
   config:
     import: "file:.env[.properties]"
-  devtools:
-    add-properties: false
   docker:
     compose:
       enabled: false

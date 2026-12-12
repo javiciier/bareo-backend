@@ -6,6 +6,8 @@
  */
 package com.corusoft.bareo.bareobackend.testing.integration.presentation.authentication;
 
+import java.util.Locale;
+
 import com.corusoft.bareo.bareobackend.domain.entity.user.User;
 import com.corusoft.bareo.bareobackend.domain.exception.auth.ExpiredTokenException;
 import com.corusoft.bareo.bareobackend.domain.exception.auth.InvalidTokenException;
@@ -27,7 +29,8 @@ import com.google.firebase.auth.FirebaseAuthException;
 import com.google.firebase.auth.FirebaseToken;
 import com.google.firebase.auth.UserRecord;
 
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -55,8 +58,9 @@ public class GoogleLoginAuthenticationControllerIntegrationTest {
     @MockitoBean
     private FirebaseService firebaseService;
 
-    @Test
-    void when_googleLogin_then_created() throws FirebaseAuthException {
+    @ParameterizedTest
+    @MethodSource("com.corusoft.bareo.bareobackend.testing.config.ControllerTestConfiguration#supportedLocales")
+    void when_googleLogin_then_created(Locale locale) throws FirebaseAuthException {
         // Arrange
         FirebaseToken firebaseToken = FirebaseAuthMock.mockFirebaseToken(testUser);
         UserRecord userRecord = FirebaseAuthMock.mockUserRecord(testUser);
@@ -64,7 +68,7 @@ public class GoogleLoginAuthenticationControllerIntegrationTest {
         when(firebaseService.getUser(testUser.getId())).thenReturn(userRecord);
 
         // Act
-        TestRestClient testClient = testRestClientBuilder.build();
+        TestRestClient testClient = testRestClientBuilder.withLocale(locale).build();
         GoogleLoginRequest requestBody = new GoogleLoginRequest(RAW_JWT_TOKEN);
         ResponseSpec controllerResponse = testClient.post(ENDPOINT, requestBody);
 
@@ -88,42 +92,45 @@ public class GoogleLoginAuthenticationControllerIntegrationTest {
                 () -> assertNull(userSummary.username(), "Username should be null"));
     }
 
-    @Test
-    void when_googleLogin_expiredToken_then_unauthorized() throws FirebaseAuthException {
+    @ParameterizedTest
+    @MethodSource("com.corusoft.bareo.bareobackend.testing.config.ControllerTestConfiguration#supportedLocales")
+    void when_googleLogin_expiredToken_then_unauthorized(Locale locale) throws FirebaseAuthException {
         // Arrange
         ExpiredTokenException expectedException = new ExpiredTokenException();
         when(firebaseService.verifyToken(RAW_JWT_TOKEN)).thenThrow(expectedException);
 
         // Act
-        TestRestClient testClient = testRestClientBuilder.build();
+        TestRestClient testClient = testRestClientBuilder.withLocale(locale).build();
         GoogleLoginRequest requestBody = new GoogleLoginRequest(RAW_JWT_TOKEN);
         ResponseSpec controllerResponse = testClient.post(ENDPOINT, requestBody);
 
         // Assert
-        String expectedErrorMessage = messageTranslator.generateMessage(expectedException);
+        String expectedErrorMessage = messageTranslator.generateMessage(expectedException, locale);
         TestRestClientResponseUtils.assertResponseIsUnauthorized(
                 controllerResponse, expectedException, expectedErrorMessage);
     }
 
-    @Test
-    void when_googleLogin_invalidToken_then_unauthorized() throws FirebaseAuthException {
+    @ParameterizedTest
+    @MethodSource("com.corusoft.bareo.bareobackend.testing.config.ControllerTestConfiguration#supportedLocales")
+    void when_googleLogin_invalidToken_then_unauthorized(Locale locale) throws FirebaseAuthException {
         // Arrange
         InvalidTokenException expectedException = new InvalidTokenException();
         when(firebaseService.verifyToken(RAW_JWT_TOKEN)).thenThrow(expectedException);
 
         // Act
-        TestRestClient testClient = testRestClientBuilder.build();
+        TestRestClient testClient = testRestClientBuilder.withLocale(locale).build();
         GoogleLoginRequest requestBody = new GoogleLoginRequest(RAW_JWT_TOKEN);
         ResponseSpec controllerResponse = testClient.post(ENDPOINT, requestBody);
 
         // Assert
-        String expectedErrorMessage = messageTranslator.generateMessage(expectedException);
+        String expectedErrorMessage = messageTranslator.generateMessage(expectedException, locale);
         TestRestClientResponseUtils.assertResponseIsUnauthorized(
                 controllerResponse, expectedException, expectedErrorMessage);
     }
 
-    @Test
-    void when_googleLogin_nonExistentUser_then_notFound() throws FirebaseAuthException {
+    @ParameterizedTest
+    @MethodSource("com.corusoft.bareo.bareobackend.testing.config.ControllerTestConfiguration#supportedLocales")
+    void when_googleLogin_nonExistentUser_then_notFound(Locale locale) throws FirebaseAuthException {
         // Arrange
         UserNotFoundException expectedException = new UserNotFoundException(testUser.getId());
         FirebaseToken firebaseToken = FirebaseAuthMock.mockFirebaseToken(testUser);
@@ -131,30 +138,32 @@ public class GoogleLoginAuthenticationControllerIntegrationTest {
         when(firebaseService.getUser(testUser.getId())).thenThrow(expectedException);
 
         // Act
-        TestRestClient testClient = testRestClientBuilder.build();
+        TestRestClient testClient = testRestClientBuilder.withLocale(locale).build();
         GoogleLoginRequest requestBody = new GoogleLoginRequest(RAW_JWT_TOKEN);
         ResponseSpec controllerResponse = testClient.post(ENDPOINT, requestBody);
 
         // Assert
-        String expectedErrorMessage = messageTranslator.generateMessage(expectedException);
+        String expectedErrorMessage = messageTranslator.generateMessage(expectedException, locale);
         TestRestClientResponseUtils.assertResponseIsNotFound(
                 controllerResponse, expectedException, expectedErrorMessage);
     }
 
-    @Test
-    void when_googleLogin_unexpectedFirebaseException_then_internalServerError() throws FirebaseAuthException {
+    @ParameterizedTest
+    @MethodSource("com.corusoft.bareo.bareobackend.testing.config.ControllerTestConfiguration#supportedLocales")
+    void when_googleLogin_unexpectedFirebaseException_then_internalServerError(Locale locale)
+            throws FirebaseAuthException {
         // Arrange
         FirebaseAuthException firebaseException =
                 FirebaseAuthMock.mockFirebaseAuthException(AuthErrorCode.REVOKED_ID_TOKEN);
         doThrow(firebaseException).when(firebaseService).verifyToken(RAW_JWT_TOKEN);
 
         // Act
-        TestRestClient testClient = testRestClientBuilder.build();
+        TestRestClient testClient = testRestClientBuilder.withLocale(locale).build();
         GoogleLoginRequest requestBody = new GoogleLoginRequest(RAW_JWT_TOKEN);
         ResponseSpec controllerResponse = testClient.post(ENDPOINT, requestBody);
 
         // Assert
-        String expectedErrorMessage = messageTranslator.generateMessage(firebaseException);
+        String expectedErrorMessage = messageTranslator.generateMessage(firebaseException, locale);
         TestRestClientResponseUtils.assertResponseIsInternalServerError(
                 controllerResponse, firebaseException, expectedErrorMessage);
     }

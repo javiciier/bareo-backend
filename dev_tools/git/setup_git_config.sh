@@ -5,7 +5,7 @@ git_config() {
     local value="$2"
 
     git config "$property" "$value"
-    printf "\tSetting $property \t=\t $value\n"
+    printf "\tSetting %s \t=\t %s\n" "$property" "$value"
 }
 
 echo "⚙️ Configuring Git properties for the repository..."

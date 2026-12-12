@@ -80,12 +80,12 @@ public class FirebaseConfigurationUnitTest {
     }
 
     @Test
-    void when_initializeApp_then_ok() throws IOException {
+    void when_initializeFirebaseApp_then_firebaseApp_beanExists() throws IOException {
         // Arrange
         when(resourceLoaderMock.getResource(anyString())).thenReturn(resourceMock);
         when(resourceMock.exists()).thenReturn(true);
-        doReturn(googleCredentialsMock).when(firebaseConfiguration).getGoogleCredentials();
         when(resourceMock.getInputStream()).thenReturn(new ByteArrayInputStream("{}".getBytes()));
+        doReturn(googleCredentialsMock).when(firebaseConfiguration).getGoogleCredentials();
 
         firebaseAppMock = FirebaseAppMock.mockFirebaseApp(APP_NAME);
         firebaseAuthMock = FirebaseAppMock.mockGetFirebaseAuthInstance();
@@ -96,16 +96,43 @@ public class FirebaseConfigurationUnitTest {
         FirebaseApp firebaseAppBean = firebaseConfiguration.firebaseApp();
 
         // Assert
-        assertSame(firebaseAppMock, firebaseAppBean, "FirebaseApp beans do not match");
-        assertSame(
-                firebaseAuthMock,
-                firebaseConfiguration.firebaseAuth(firebaseAppBean),
-                "FirebaseAuth beans do not match");
-        assertSame(firestoreMock, firebaseConfiguration.firestore(firebaseAppBean), "Firestore beans do not match");
-        assertSame(
-                storageClientMock,
-                firebaseConfiguration.storageClient(firebaseAppBean),
-                "StorageClient beans do not match");
+        assertSame(firebaseAppMock, firebaseAppBean, "FirebaseApp bean is not registered");
+    }
+
+    @Test
+    void when_initializeFirebaseApp_then_firebaseAuth_beanExists() throws IOException {
+        // Arrange
+        firebaseAuthMock = FirebaseAppMock.mockGetFirebaseAuthInstance();
+
+        // Act
+        FirebaseAuth firebaseAuthBean = firebaseConfiguration.firebaseAuth(firebaseAppMock);
+
+        // Assert
+        assertSame(firebaseAuthMock, firebaseAuthBean, "FirebaseAuth bean is not registered");
+    }
+
+    @Test
+    void when_initializeFirebaseApp_then_firestore_beanExists() throws IOException {
+        // Arrange
+        firestoreMock = FirebaseAppMock.mockGetFirestoreInstance();
+
+        // Act
+        Firestore firestoreBean = firebaseConfiguration.firestore(firebaseAppMock);
+
+        // Assert
+        assertSame(firestoreMock, firestoreBean, "Firestore bean is not registered");
+    }
+
+    @Test
+    void when_initializeFirebaseApp_then_storageClient_beanExists() throws IOException {
+        // Arrange
+        storageClientMock = FirebaseAppMock.mockGetStorageInstance();
+
+        // Act
+        StorageClient storageClientBean = firebaseConfiguration.storageClient(firebaseAppMock);
+
+        // Assert
+        assertSame(storageClientMock, storageClientBean, "StorageClient bean is not registered");
     }
 
     @Test

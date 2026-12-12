@@ -5,6 +5,7 @@
 *.log
 logs
 test-output
+*.md
 
 **/node_modules
 /build
@@ -16,6 +17,7 @@ test-output
 .continue
 *.env
 
-*.md
+
+firebase.json
 
 src/test/

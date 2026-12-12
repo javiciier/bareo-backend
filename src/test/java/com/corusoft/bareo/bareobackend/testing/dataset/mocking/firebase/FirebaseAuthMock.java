@@ -134,18 +134,6 @@ public class FirebaseAuthMock {
         return mockedUserMetadata;
     }
 
-    // region createUser
-
-    public static void mockCreateUser(UserRecord expectedUserRecord) throws FirebaseAuthException {
-        doReturn(expectedUserRecord).when(firebaseAuth).createUser(any(UserRecord.CreateRequest.class));
-    }
-
-    public static void mockCreateUser(FirebaseAuthException exception) throws FirebaseAuthException {
-        doThrow(exception).when(firebaseAuth).createUser(any(UserRecord.CreateRequest.class));
-    }
-
-    // endregion createUser
-
     // region getUser
 
     public static void mockGetUser(UserRecord expectedUserRecord) throws FirebaseAuthException {

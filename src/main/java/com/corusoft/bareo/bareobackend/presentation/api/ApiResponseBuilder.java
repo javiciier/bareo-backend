@@ -52,16 +52,6 @@ public class ApiResponseBuilder {
     // region Error responses
 
     /**
-     * Builds an error response with the given HTTP status and message
-     *
-     * @param status HTTP Status that identifies the error
-     * @param message Cause of the error
-     */
-    public static ApiResponse<ApiErrorResponseBody> error(HttpStatus status, String message) {
-        return error(status, message, null);
-    }
-
-    /**
      * Builds an error response with the given HTTP status, a message and the exception cause
      *
      * @param status HTTP Status that identifies the error
