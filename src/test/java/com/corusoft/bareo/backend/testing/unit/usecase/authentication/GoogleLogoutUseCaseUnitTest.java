@@ -8,6 +8,7 @@ package com.corusoft.bareo.backend.testing.unit.usecase.authentication;
 
 import com.corusoft.bareo.backend.application.service.authentication.AuthenticationService;
 import com.corusoft.bareo.backend.application.usecase.authentication.GoogleLogoutUseCase;
+import com.corusoft.bareo.backend.infrastructure.usecase.authentication.GoogleLogoutUseCaseImpl;
 import com.corusoft.bareo.backend.application.usecase.authentication.command.GoogleLogoutUseCaseCommand;
 import com.corusoft.bareo.backend.domain.entity.user.User;
 import com.corusoft.bareo.backend.domain.entity.user.vo.UserId;
@@ -48,7 +49,7 @@ public class GoogleLogoutUseCaseUnitTest {
 
         // Act
         GoogleLogoutUseCaseCommand command = new GoogleLogoutUseCaseCommand(testUser.getId());
-        logoutUseCase = new GoogleLogoutUseCase(authServiceMock);
+        logoutUseCase = new GoogleLogoutUseCaseImpl(authServiceMock);
 
         // Assert
         assertDoesNotThrow(() -> logoutUseCase.execute(command));
@@ -62,7 +63,7 @@ public class GoogleLogoutUseCaseUnitTest {
 
         // Act
         GoogleLogoutUseCaseCommand command = new GoogleLogoutUseCaseCommand(testUser.getId());
-        logoutUseCase = new GoogleLogoutUseCase(authServiceMock);
+        logoutUseCase = new GoogleLogoutUseCaseImpl(authServiceMock);
 
         // Assert
         assertThrows(InvalidTokenException.class, () -> logoutUseCase.execute(command));

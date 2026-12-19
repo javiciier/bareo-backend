@@ -12,7 +12,7 @@ import java.util.Locale;
 import lombok.ToString;
 import lombok.extern.slf4j.Slf4j;
 
-import com.corusoft.bareo.backend.presentation.MessageTranslator;
+import com.corusoft.bareo.backend.shared.MessageTranslator;
 import com.corusoft.bareo.backend.presentation.api.ApiResponse;
 import com.corusoft.bareo.backend.presentation.api.error.ApiErrorResponseBody;
 import com.corusoft.bareo.backend.presentation.api.error.ApiValidationErrorDetails;

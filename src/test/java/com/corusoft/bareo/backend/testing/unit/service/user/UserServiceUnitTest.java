@@ -6,6 +6,7 @@
  */
 package com.corusoft.bareo.backend.testing.unit.service.user;
 
+import com.corusoft.bareo.backend.infrastructure.service.user.UserServiceImpl;
 import java.util.Optional;
 
 import com.corusoft.bareo.backend.application.service.user.UserService;
@@ -55,7 +56,7 @@ public class UserServiceUnitTest {
             when(userRepository.findById(testUserId)).thenReturn(Optional.of(testUser));
 
             // Act
-            UserService userService = new UserService(userRepository);
+            UserService userService = new UserServiceImpl(userRepository);
             User result = userService.findById(testUserId);
 
             // Assert
@@ -68,7 +69,7 @@ public class UserServiceUnitTest {
             when(userRepository.findById(testUserId)).thenReturn(Optional.empty());
 
             // Act
-            UserService userService = new UserService(userRepository);
+            UserService userService = new UserServiceImpl(userRepository);
 
             // Assert
             assertThrows(UserNotFoundException.class, () -> userService.findById(testUserId));
@@ -85,7 +86,7 @@ public class UserServiceUnitTest {
             when(userRepository.findById(testUserId)).thenReturn(Optional.of(testUser));
 
             // Act
-            UserService userService = new UserService(userRepository);
+            UserService userService = new UserServiceImpl(userRepository);
             boolean result = userService.existsById(testUserId);
 
             // Assert
@@ -98,7 +99,7 @@ public class UserServiceUnitTest {
             when(userRepository.findById(testUserId)).thenReturn(Optional.empty());
 
             // Act
-            UserService userService = new UserService(userRepository);
+            UserService userService = new UserServiceImpl(userRepository);
 
             // Assert
             assertFalse(userService.existsById(testUserId));
@@ -114,7 +115,7 @@ public class UserServiceUnitTest {
             when(userRepository.save(testUser)).thenReturn(testUser);
 
             // Act
-            UserService userService = new UserService(userRepository);
+            UserService userService = new UserServiceImpl(userRepository);
             User savedUser = userService.saveUser(testUser);
 
             // Assert
@@ -127,7 +128,7 @@ public class UserServiceUnitTest {
             when(userRepository.save(testUser)).thenReturn(testUser);
 
             // Act
-            UserService userService = new UserService(userRepository);
+            UserService userService = new UserServiceImpl(userRepository);
             userService.saveUser(testUser);
 
             // Assert
@@ -145,7 +146,7 @@ public class UserServiceUnitTest {
             when(userRepository.findById(testUserId)).thenReturn(Optional.ofNullable(testUser));
             doNothing().when(userRepository).delete(testUserId);
             // Act
-            UserService userService = new UserService(userRepository);
+            UserService userService = new UserServiceImpl(userRepository);
 
             // Assert
             assertDoesNotThrow(() -> userService.deleteUser(testUserId));
@@ -157,7 +158,7 @@ public class UserServiceUnitTest {
             when(userRepository.findById(testUserId)).thenReturn(Optional.empty());
 
             // Act
-            UserService userService = new UserService(userRepository);
+            UserService userService = new UserServiceImpl(userRepository);
 
             // Assert
             assertThrows(UserNotFoundException.class, () -> userService.deleteUser(testUserId));

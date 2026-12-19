@@ -11,7 +11,7 @@ import java.util.Locale;
 import com.corusoft.bareo.backend.application.service.authentication.AuthenticationService;
 import com.corusoft.bareo.backend.domain.entity.user.User;
 import com.corusoft.bareo.backend.domain.exception.auth.InvalidTokenException;
-import com.corusoft.bareo.backend.presentation.MessageTranslator;
+import com.corusoft.bareo.backend.shared.MessageTranslator;
 import com.corusoft.bareo.backend.testing.config.annotation.integration.E2EIntegrationTest;
 import com.corusoft.bareo.backend.testing.dataset.generator.TestUserDatasetGenerator;
 import com.corusoft.bareo.backend.testing.utils.client.TestRestClient;

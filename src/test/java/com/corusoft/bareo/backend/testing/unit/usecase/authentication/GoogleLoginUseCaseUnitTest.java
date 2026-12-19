@@ -6,6 +6,9 @@
  */
 package com.corusoft.bareo.backend.testing.unit.usecase.authentication;
 
+import com.corusoft.bareo.backend.application.service.thirdparty.FirebaseService;
+import com.corusoft.bareo.backend.infrastructure.usecase.authentication.GoogleLoginUseCaseImpl;
+import com.corusoft.bareo.backend.infrastructure.thirdparty.firebase.FirebaseServiceImpl;
 import java.util.Collections;
 
 import com.corusoft.bareo.backend.application.service.authentication.AuthenticationService;
@@ -18,7 +21,6 @@ import com.corusoft.bareo.backend.domain.entity.user.vo.UserId;
 import com.corusoft.bareo.backend.domain.exception.auth.ExpiredTokenException;
 import com.corusoft.bareo.backend.domain.exception.auth.InvalidTokenException;
 import com.corusoft.bareo.backend.domain.exception.user.UserNotFoundException;
-import com.corusoft.bareo.backend.infrastructure.thirdparty.firebase.FirebaseService;
 import com.corusoft.bareo.backend.testing.config.annotation.unit.UseCaseUnitTest;
 import com.corusoft.bareo.backend.testing.dataset.generator.TestUserDatasetGenerator;
 
@@ -28,7 +30,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 
-import static com.corusoft.bareo.backend.application.usecase.authentication.GoogleLoginUseCase.DEFAULT_NEW_USER_CLAIMS;
+import static com.corusoft.bareo.backend.infrastructure.usecase.authentication.GoogleLoginUseCaseImpl.DEFAULT_NEW_USER_CLAIMS;
 import static com.corusoft.bareo.backend.testing.dataset.generator.TestUserDatasetGenerator.RAW_JWT_TOKEN;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -69,7 +71,7 @@ public class GoogleLoginUseCaseUnitTest {
 
         // Act
         GoogleLoginUseCaseCommand command = new GoogleLoginUseCaseCommand(RAW_JWT_TOKEN);
-        loginUseCase = new GoogleLoginUseCase(authServiceMock, userServiceMock, firebaseServiceMock);
+        loginUseCase = new GoogleLoginUseCaseImpl(authServiceMock, userServiceMock, firebaseServiceMock);
         GoogleLoginUseCaseResult result = loginUseCase.execute(command);
 
         // Assert
@@ -90,7 +92,7 @@ public class GoogleLoginUseCaseUnitTest {
 
         // Act
         GoogleLoginUseCaseCommand command = new GoogleLoginUseCaseCommand(RAW_JWT_TOKEN);
-        loginUseCase = new GoogleLoginUseCase(authServiceMock, userServiceMock, firebaseServiceMock);
+        loginUseCase = new GoogleLoginUseCaseImpl(authServiceMock, userServiceMock, firebaseServiceMock);
 
         // Assert
         assertThrows(UserNotFoundException.class, () -> loginUseCase.execute(command));
@@ -107,7 +109,7 @@ public class GoogleLoginUseCaseUnitTest {
 
         // Act
         GoogleLoginUseCaseCommand command = new GoogleLoginUseCaseCommand(RAW_JWT_TOKEN);
-        loginUseCase = new GoogleLoginUseCase(authServiceMock, userServiceMock, firebaseServiceMock);
+        loginUseCase = new GoogleLoginUseCaseImpl(authServiceMock, userServiceMock, firebaseServiceMock);
 
         // Assert
         assertDoesNotThrow(() -> loginUseCase.execute(command));
@@ -123,7 +125,7 @@ public class GoogleLoginUseCaseUnitTest {
 
         // Act
         GoogleLoginUseCaseCommand command = new GoogleLoginUseCaseCommand(RAW_JWT_TOKEN);
-        loginUseCase = new GoogleLoginUseCase(authServiceMock, userServiceMock, firebaseServiceMock);
+        loginUseCase = new GoogleLoginUseCaseImpl(authServiceMock, userServiceMock, firebaseServiceMock);
 
         // Assert
         assertDoesNotThrow(() -> loginUseCase.execute(command));
@@ -140,7 +142,7 @@ public class GoogleLoginUseCaseUnitTest {
 
         // Act
         GoogleLoginUseCaseCommand command = new GoogleLoginUseCaseCommand(RAW_JWT_TOKEN);
-        loginUseCase = new GoogleLoginUseCase(authServiceMock, userServiceMock, firebaseServiceMock);
+        loginUseCase = new GoogleLoginUseCaseImpl(authServiceMock, userServiceMock, firebaseServiceMock);
 
         // Assert
         assertThrows(RuntimeException.class, () -> loginUseCase.execute(command));
@@ -156,7 +158,7 @@ public class GoogleLoginUseCaseUnitTest {
 
         // Act
         GoogleLoginUseCaseCommand command = new GoogleLoginUseCaseCommand(RAW_JWT_TOKEN);
-        loginUseCase = new GoogleLoginUseCase(authServiceMock, userServiceMock, firebaseServiceMock);
+        loginUseCase = new GoogleLoginUseCaseImpl(authServiceMock, userServiceMock, firebaseServiceMock);
 
         // Assert
         assertThrows(InvalidTokenException.class, () -> loginUseCase.execute(command));
@@ -170,7 +172,7 @@ public class GoogleLoginUseCaseUnitTest {
 
         // Act
         GoogleLoginUseCaseCommand command = new GoogleLoginUseCaseCommand(RAW_JWT_TOKEN);
-        loginUseCase = new GoogleLoginUseCase(authServiceMock, userServiceMock, firebaseServiceMock);
+        loginUseCase = new GoogleLoginUseCaseImpl(authServiceMock, userServiceMock, firebaseServiceMock);
 
         // Assert
         assertThrows(ExpiredTokenException.class, () -> loginUseCase.execute(command));

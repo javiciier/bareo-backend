@@ -15,7 +15,7 @@ import com.corusoft.bareo.backend.domain.exception.auth.ExpiredTokenException;
 import com.corusoft.bareo.backend.domain.exception.auth.InvalidTokenException;
 import com.corusoft.bareo.backend.domain.exception.auth.UnauthorizedActionException;
 import com.corusoft.bareo.backend.domain.exception.user.UserNotFoundException;
-import com.corusoft.bareo.backend.presentation.MessageTranslator;
+import com.corusoft.bareo.backend.shared.MessageTranslator;
 import com.corusoft.bareo.backend.presentation.api.ApiResponse;
 import com.corusoft.bareo.backend.presentation.api.error.ApiErrorResponseBody;
 

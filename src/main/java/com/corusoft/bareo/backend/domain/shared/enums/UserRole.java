@@ -8,4 +8,9 @@ package com.corusoft.bareo.backend.domain.shared.enums;
 
 public enum UserRole {
     ROLE_BASIC,
+    ;
+
+    public static UserRole getDefault() {
+        return ROLE_BASIC;
+    }
 }

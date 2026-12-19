@@ -6,56 +6,22 @@
  */
 package com.corusoft.bareo.backend.application.service.user;
 
-import lombok.extern.slf4j.Slf4j;
-
 import com.corusoft.bareo.backend.domain.entity.user.User;
 import com.corusoft.bareo.backend.domain.entity.user.vo.UserId;
 import com.corusoft.bareo.backend.domain.exception.user.UserNotFoundException;
-import com.corusoft.bareo.backend.domain.repository.UserRepository;
-
-import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-@Slf4j
-@Service
-public class UserService {
-
-    private final UserRepository userRepository;
-
-    public UserService(UserRepository userRepository) {
-        this.userRepository = userRepository;
-    }
+public interface UserService {
 
     @Transactional(readOnly = true)
-    public User findById(UserId userId) throws UserNotFoundException {
-        logger.trace("Finding user with id '{}'", userId.value());
-        return userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException(userId));
-    }
+    User findById(UserId userId) throws UserNotFoundException;
 
     @Transactional(readOnly = true)
-    public boolean existsById(UserId userId) {
-        try {
-            findById(userId);
-        } catch (UserNotFoundException e) {
-            return false;
-        }
-
-        return true;
-    }
+    boolean existsById(UserId userId);
 
     @Transactional()
-    public User saveUser(User user) {
-        logger.trace("Saving user with id '{}'", user.getId());
-        return userRepository.save(user);
-    }
+    User saveUser(User user);
 
     @Transactional()
-    public void deleteUser(UserId userId) throws IllegalArgumentException {
-        if (!existsById(userId)) {
-            throw new UserNotFoundException(userId);
-        }
-
-        logger.trace("Deleting user with id '{}'", userId);
-        userRepository.delete(userId);
-    }
+    void deleteUser(UserId userId) throws IllegalArgumentException;
 }

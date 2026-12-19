@@ -6,14 +6,15 @@
  */
 package com.corusoft.bareo.backend.testing.integration.presentation.authentication;
 
+import com.corusoft.bareo.backend.application.service.thirdparty.FirebaseService;
+import com.corusoft.bareo.backend.infrastructure.thirdparty.firebase.FirebaseServiceImpl;
 import java.util.Locale;
 
 import com.corusoft.bareo.backend.domain.entity.user.User;
 import com.corusoft.bareo.backend.domain.exception.auth.ExpiredTokenException;
 import com.corusoft.bareo.backend.domain.exception.auth.InvalidTokenException;
 import com.corusoft.bareo.backend.domain.exception.user.UserNotFoundException;
-import com.corusoft.bareo.backend.infrastructure.thirdparty.firebase.FirebaseService;
-import com.corusoft.bareo.backend.presentation.MessageTranslator;
+import com.corusoft.bareo.backend.shared.MessageTranslator;
 import com.corusoft.bareo.backend.presentation.dto.auth.request.GoogleLoginRequest;
 import com.corusoft.bareo.backend.presentation.dto.auth.response.AuthenticatedUserResponse;
 import com.corusoft.bareo.backend.presentation.dto.user.response.UserSummaryResponse;

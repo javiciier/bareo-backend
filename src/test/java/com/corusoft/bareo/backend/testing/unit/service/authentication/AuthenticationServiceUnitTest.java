@@ -7,11 +7,13 @@
 package com.corusoft.bareo.backend.testing.unit.service.authentication;
 
 import com.corusoft.bareo.backend.application.service.authentication.AuthenticationService;
+import com.corusoft.bareo.backend.application.service.thirdparty.FirebaseService;
+import com.corusoft.bareo.backend.infrastructure.service.authentication.AuthenticationServiceImpl;
 import com.corusoft.bareo.backend.domain.entity.user.User;
 import com.corusoft.bareo.backend.domain.entity.user.vo.UserId;
 import com.corusoft.bareo.backend.domain.exception.auth.ExpiredTokenException;
 import com.corusoft.bareo.backend.domain.exception.auth.InvalidTokenException;
-import com.corusoft.bareo.backend.infrastructure.thirdparty.firebase.FirebaseService;
+import com.corusoft.bareo.backend.infrastructure.thirdparty.firebase.FirebaseServiceImpl;
 import com.corusoft.bareo.backend.testing.config.annotation.unit.ServiceUnitTest;
 import com.corusoft.bareo.backend.testing.dataset.generator.TestUserDatasetGenerator;
 import com.corusoft.bareo.backend.testing.dataset.mocking.firebase.FirebaseAuthMock;
@@ -59,7 +61,7 @@ public class AuthenticationServiceUnitTest {
 
     @BeforeEach
     public void mockDependencies() {
-        firebaseService = new FirebaseService(firebaseAuthMock);
+        firebaseService = new FirebaseServiceImpl(firebaseAuthMock);
     }
 
     @Nested
@@ -75,7 +77,7 @@ public class AuthenticationServiceUnitTest {
             when(firebaseService.getUser(testUserId)).thenReturn(userRecordMock);
 
             // Act
-            AuthenticationService authService = new AuthenticationService(firebaseService);
+            AuthenticationService authService = new AuthenticationServiceImpl(firebaseService);
             User result = authService.authenticateUserWithToken(RAW_JWT_TOKEN);
 
             // Assert
@@ -90,7 +92,7 @@ public class AuthenticationServiceUnitTest {
             when(firebaseService.getUser(testUserId)).thenReturn(null);
 
             // Act
-            AuthenticationService authService = new AuthenticationService(firebaseService);
+            AuthenticationService authService = new AuthenticationServiceImpl(firebaseService);
             User result = authService.authenticateUserWithToken(RAW_JWT_TOKEN);
 
             // Assert
@@ -105,7 +107,7 @@ public class AuthenticationServiceUnitTest {
             FirebaseAuthMock.mockVerifyIdToken(firebaseAuthException);
 
             // Act
-            AuthenticationService authService = new AuthenticationService(firebaseService);
+            AuthenticationService authService = new AuthenticationServiceImpl(firebaseService);
 
             // Assert
             assertThrows(IllegalArgumentException.class, () -> authService.authenticateUserWithToken(RAW_JWT_TOKEN));
@@ -119,7 +121,7 @@ public class AuthenticationServiceUnitTest {
             FirebaseAuthMock.mockVerifyIdToken(firebaseAuthException);
 
             // Act
-            AuthenticationService authService = new AuthenticationService(firebaseService);
+            AuthenticationService authService = new AuthenticationServiceImpl(firebaseService);
 
             // Assert
             assertThrows(ExpiredTokenException.class, () -> authService.authenticateUserWithToken(RAW_JWT_TOKEN));
@@ -133,7 +135,7 @@ public class AuthenticationServiceUnitTest {
             FirebaseAuthMock.mockVerifyIdToken(firebaseAuthException);
 
             // Act
-            AuthenticationService authService = new AuthenticationService(firebaseService);
+            AuthenticationService authService = new AuthenticationServiceImpl(firebaseService);
 
             // Assert
             assertThrows(InvalidTokenException.class, () -> authService.authenticateUserWithToken(RAW_JWT_TOKEN));
@@ -147,7 +149,7 @@ public class AuthenticationServiceUnitTest {
             FirebaseAuthMock.mockVerifyIdToken(firebaseAuthException);
 
             // Act
-            AuthenticationService authService = new AuthenticationService(firebaseService);
+            AuthenticationService authService = new AuthenticationServiceImpl(firebaseService);
 
             // Assert
             assertThrows(FirebaseAuthException.class, () -> authService.authenticateUserWithToken(RAW_JWT_TOKEN));
@@ -164,7 +166,7 @@ public class AuthenticationServiceUnitTest {
             FirebaseAuthMock.mockRevokeRefreshTokens();
 
             // Act
-            AuthenticationService authService = new AuthenticationService(firebaseService);
+            AuthenticationService authService = new AuthenticationServiceImpl(firebaseService);
 
             // Assert
             assertDoesNotThrow(() -> authService.revokeAuthentication(testUserId));
@@ -178,7 +180,7 @@ public class AuthenticationServiceUnitTest {
             FirebaseAuthMock.mockRevokeRefreshTokens(firebaseAuthException);
 
             // Act
-            AuthenticationService authService = new AuthenticationService(firebaseService);
+            AuthenticationService authService = new AuthenticationServiceImpl(firebaseService);
 
             // Assert
             assertDoesNotThrow(() -> authService.revokeAuthentication(testUserId));
@@ -192,7 +194,7 @@ public class AuthenticationServiceUnitTest {
             FirebaseAuthMock.mockRevokeRefreshTokens(firebaseAuthException);
 
             // Act
-            AuthenticationService authService = new AuthenticationService(firebaseService);
+            AuthenticationService authService = new AuthenticationServiceImpl(firebaseService);
 
             // Assert
             assertDoesNotThrow(() -> authService.revokeAuthentication(testUserId));
@@ -206,7 +208,7 @@ public class AuthenticationServiceUnitTest {
             FirebaseAuthMock.mockRevokeRefreshTokens(firebaseAuthException);
 
             // Act
-            AuthenticationService authService = new AuthenticationService(firebaseService);
+            AuthenticationService authService = new AuthenticationServiceImpl(firebaseService);
 
             // Assert
             assertThrows(InvalidTokenException.class, () -> authService.revokeAuthentication(testUserId));

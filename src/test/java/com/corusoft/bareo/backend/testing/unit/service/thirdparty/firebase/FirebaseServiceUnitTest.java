@@ -6,6 +6,8 @@
  */
 package com.corusoft.bareo.backend.testing.unit.service.thirdparty.firebase;
 
+import com.corusoft.bareo.backend.application.service.thirdparty.FirebaseService;
+import com.corusoft.bareo.backend.infrastructure.thirdparty.firebase.FirebaseServiceImpl;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
@@ -16,7 +18,6 @@ import com.corusoft.bareo.backend.domain.exception.auth.ExpiredTokenException;
 import com.corusoft.bareo.backend.domain.exception.auth.InvalidTokenException;
 import com.corusoft.bareo.backend.domain.exception.auth.TokenCustomizationException;
 import com.corusoft.bareo.backend.domain.exception.user.UserNotFoundException;
-import com.corusoft.bareo.backend.infrastructure.thirdparty.firebase.FirebaseService;
 import com.corusoft.bareo.backend.testing.config.annotation.unit.ServiceUnitTest;
 import com.corusoft.bareo.backend.testing.dataset.generator.TestUserDatasetGenerator;
 import com.corusoft.bareo.backend.testing.dataset.mocking.firebase.FirebaseAuthMock;
@@ -32,8 +33,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import static com.corusoft.bareo.backend.application.usecase.authentication.GoogleLoginUseCase.DEFAULT_NEW_USER_CLAIMS;
 import static com.corusoft.bareo.backend.infrastructure.config.security.TokenClaim.ROLE_CLAIM;
+import static com.corusoft.bareo.backend.infrastructure.usecase.authentication.GoogleLoginUseCaseImpl.DEFAULT_NEW_USER_CLAIMS;
 import static com.corusoft.bareo.backend.testing.dataset.generator.TestUserDatasetGenerator.RAW_JWT_TOKEN;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -70,7 +71,7 @@ public class FirebaseServiceUnitTest {
             FirebaseAuthMock.mockGetUser(userRecord);
 
             // Act
-            FirebaseService firebaseService = new FirebaseService(firebaseAuthMock);
+            FirebaseService firebaseService = new FirebaseServiceImpl(firebaseAuthMock);
             UserRecord result = firebaseService.getUser(testUserId);
 
             // Assert
@@ -84,7 +85,7 @@ public class FirebaseServiceUnitTest {
             FirebaseAuthMock.mockGetUser(firebaseAuthException);
 
             // Act
-            FirebaseService firebaseService = new FirebaseService(firebaseAuthMock);
+            FirebaseService firebaseService = new FirebaseServiceImpl(firebaseAuthMock);
 
             // Assert
             assertThrows(UserNotFoundException.class, () -> firebaseService.getUser(testUserId));
@@ -101,7 +102,7 @@ public class FirebaseServiceUnitTest {
             FirebaseAuthMock.mockVerifyIdToken(firebaseTokenMock);
 
             // Act
-            FirebaseService firebaseService = new FirebaseService(firebaseAuthMock);
+            FirebaseService firebaseService = new FirebaseServiceImpl(firebaseAuthMock);
             FirebaseToken result = firebaseService.verifyToken(RAW_JWT_TOKEN);
 
             // Assert
@@ -121,7 +122,7 @@ public class FirebaseServiceUnitTest {
             FirebaseAuthMock.mockVerifyIdToken(firebaseAuthException);
 
             // Act
-            FirebaseService firebaseService = new FirebaseService(firebaseAuthMock);
+            FirebaseServiceImpl firebaseService = new FirebaseServiceImpl(firebaseAuthMock);
 
             // Assert
             assertThrows(IllegalArgumentException.class, () -> firebaseService.verifyToken(RAW_JWT_TOKEN));
@@ -135,7 +136,7 @@ public class FirebaseServiceUnitTest {
             FirebaseAuthMock.mockVerifyIdToken(firebaseAuthException);
 
             // Act
-            FirebaseService firebaseService = new FirebaseService(firebaseAuthMock);
+            FirebaseService firebaseService = new FirebaseServiceImpl(firebaseAuthMock);
 
             // Assert
             assertThrows(ExpiredTokenException.class, () -> firebaseService.verifyToken(RAW_JWT_TOKEN));
@@ -149,7 +150,7 @@ public class FirebaseServiceUnitTest {
             FirebaseAuthMock.mockVerifyIdToken(firebaseAuthException);
 
             // Act
-            FirebaseService firebaseService = new FirebaseService(firebaseAuthMock);
+            FirebaseService firebaseService = new FirebaseServiceImpl(firebaseAuthMock);
 
             // Assert
             assertThrows(InvalidTokenException.class, () -> firebaseService.verifyToken(RAW_JWT_TOKEN));
@@ -163,7 +164,7 @@ public class FirebaseServiceUnitTest {
             FirebaseAuthMock.mockVerifyIdToken(firebaseAuthException);
 
             // Act
-            FirebaseService firebaseService = new FirebaseService(firebaseAuthMock);
+            FirebaseService firebaseService = new FirebaseServiceImpl(firebaseAuthMock);
 
             // Assert
             assertThrows(FirebaseAuthException.class, () -> firebaseService.verifyToken(RAW_JWT_TOKEN));
@@ -179,7 +180,7 @@ public class FirebaseServiceUnitTest {
             FirebaseAuthMock.mockRevokeRefreshTokens();
 
             // Act
-            FirebaseService firebaseService = new FirebaseService(firebaseAuthMock);
+            FirebaseService firebaseService = new FirebaseServiceImpl(firebaseAuthMock);
 
             // Assert
             assertDoesNotThrow(() -> firebaseService.revokeToken(testUserId));
@@ -191,7 +192,7 @@ public class FirebaseServiceUnitTest {
             FirebaseAuthMock.mockRevokeRefreshTokens();
 
             // Act
-            FirebaseService firebaseService = new FirebaseService(firebaseAuthMock);
+            FirebaseService firebaseService = new FirebaseServiceImpl(firebaseAuthMock);
 
             // Assert
             assertDoesNotThrow(() -> firebaseService.revokeToken(testUserId));
@@ -203,7 +204,7 @@ public class FirebaseServiceUnitTest {
             FirebaseAuthMock.mockRevokeRefreshTokens();
 
             // Act
-            FirebaseService firebaseService = new FirebaseService(firebaseAuthMock);
+            FirebaseService firebaseService = new FirebaseServiceImpl(firebaseAuthMock);
 
             // Assert
             assertDoesNotThrow(() -> firebaseService.revokeToken(testUserId));
@@ -217,7 +218,7 @@ public class FirebaseServiceUnitTest {
             FirebaseAuthMock.mockRevokeRefreshTokens(firebaseAuthException);
 
             // Act
-            FirebaseService firebaseService = new FirebaseService(firebaseAuthMock);
+            FirebaseService firebaseService = new FirebaseServiceImpl(firebaseAuthMock);
 
             // Assert
             assertThrows(InvalidTokenException.class, () -> firebaseService.revokeToken(testUserId));
@@ -233,7 +234,7 @@ public class FirebaseServiceUnitTest {
             FirebaseAuthMock.mockDeleteUser();
 
             // Act
-            FirebaseService firebaseService = new FirebaseService(firebaseAuthMock);
+            FirebaseService firebaseService = new FirebaseServiceImpl(firebaseAuthMock);
 
             // Assert
             assertDoesNotThrow(() -> firebaseService.removeUser(testUserId));
@@ -246,7 +247,7 @@ public class FirebaseServiceUnitTest {
             FirebaseAuthMock.mockDeleteUser(illegalArgumentException);
 
             // Act
-            FirebaseService firebaseService = new FirebaseService(firebaseAuthMock);
+            FirebaseService firebaseService = new FirebaseServiceImpl(firebaseAuthMock);
 
             // Assert
             assertThrows(NullPointerException.class, () -> firebaseService.removeUser(null));
@@ -259,7 +260,7 @@ public class FirebaseServiceUnitTest {
             FirebaseAuthMock.mockDeleteUser(illegalArgumentException);
 
             // Act
-            FirebaseService firebaseService = new FirebaseService(firebaseAuthMock);
+            FirebaseService firebaseService = new FirebaseServiceImpl(firebaseAuthMock);
 
             // Assert
             assertAll(
@@ -277,7 +278,7 @@ public class FirebaseServiceUnitTest {
             FirebaseAuthMock.mockDeleteUser(firebaseAuthException);
 
             // Act
-            FirebaseService firebaseService = new FirebaseService(firebaseAuthMock);
+            FirebaseService firebaseService = new FirebaseServiceImpl(firebaseAuthMock);
 
             // Assert
             assertDoesNotThrow(() -> firebaseService.removeUser(testUserId));
@@ -290,7 +291,7 @@ public class FirebaseServiceUnitTest {
             FirebaseAuthMock.mockDeleteUser(illegalArgumentException);
 
             // Act
-            FirebaseService firebaseService = new FirebaseService(firebaseAuthMock);
+            FirebaseService firebaseService = new FirebaseServiceImpl(firebaseAuthMock);
 
             // Assert
             assertThrows(UserNotFoundException.class, () -> firebaseService.removeUser(testUserId));
@@ -307,7 +308,7 @@ public class FirebaseServiceUnitTest {
             FirebaseAuthMock.mockGetUser(mockedUserRecord);
 
             // Act
-            FirebaseService firebaseService = new FirebaseService(firebaseAuthMock);
+            FirebaseService firebaseService = new FirebaseServiceImpl(firebaseAuthMock);
 
             // Assert
             assertAll(
@@ -323,7 +324,7 @@ public class FirebaseServiceUnitTest {
             FirebaseAuthMock.mockGetUser(mockedUserRecord);
 
             // Act
-            FirebaseService firebaseService = new FirebaseService(firebaseAuthMock);
+            FirebaseService firebaseService = new FirebaseServiceImpl(firebaseAuthMock);
 
             // Assert
             assertAll(
@@ -340,7 +341,7 @@ public class FirebaseServiceUnitTest {
             FirebaseAuthMock.mockGetUser(firebaseAuthException);
 
             // Act
-            FirebaseService firebaseService = new FirebaseService(firebaseAuthMock);
+            FirebaseService firebaseService = new FirebaseServiceImpl(firebaseAuthMock);
 
             // Assert
             assertThrows(UserNotFoundException.class, () -> firebaseService.getClaimsForUser(testUserId));
@@ -359,7 +360,7 @@ public class FirebaseServiceUnitTest {
             FirebaseAuthMock.mockSetCustomUserClaims();
 
             // Act
-            FirebaseService firebaseService = new FirebaseService(firebaseAuthMock);
+            FirebaseService firebaseService = new FirebaseServiceImpl(firebaseAuthMock);
 
             // Assert
             assertDoesNotThrow(() -> firebaseService.assignClaimsToUser(testUserId, DEFAULT_NEW_USER_CLAIMS));
@@ -375,7 +376,7 @@ public class FirebaseServiceUnitTest {
             newClaims.put("newClaim", "newClaimValue");
 
             // Act
-            FirebaseService firebaseService = new FirebaseService(firebaseAuthMock);
+            FirebaseService firebaseService = new FirebaseServiceImpl(firebaseAuthMock);
 
             // Assert
             assertDoesNotThrow(() -> firebaseService.assignClaimsToUser(testUserId, newClaims));
@@ -391,7 +392,7 @@ public class FirebaseServiceUnitTest {
             updatedClaimsMap.put(ROLE_CLAIM.getClaimName(), "newClaimValue");
 
             // Act
-            FirebaseService firebaseService = new FirebaseService(firebaseAuthMock);
+            FirebaseService firebaseService = new FirebaseServiceImpl(firebaseAuthMock);
 
             // Assert
             assertDoesNotThrow(() -> firebaseService.assignClaimsToUser(testUserId, updatedClaimsMap));
@@ -407,7 +408,7 @@ public class FirebaseServiceUnitTest {
             updatedClaimsMap.put(ROLE_CLAIM.getClaimName(), "newClaimValue");
 
             // Act
-            FirebaseService firebaseService = new FirebaseService(firebaseAuthMock);
+            FirebaseService firebaseService = new FirebaseServiceImpl(firebaseAuthMock);
 
             // Assert
             assertDoesNotThrow(() -> firebaseService.assignClaimsToUser(testUserId, updatedClaimsMap));
@@ -421,7 +422,7 @@ public class FirebaseServiceUnitTest {
             FirebaseAuthMock.mockGetUser(firebaseAuthException);
 
             // Act
-            FirebaseService firebaseService = new FirebaseService(firebaseAuthMock);
+            FirebaseService firebaseService = new FirebaseServiceImpl(firebaseAuthMock);
 
             // Assert
             assertThrows(
@@ -436,7 +437,7 @@ public class FirebaseServiceUnitTest {
             FirebaseAuthMock.mockGetUser(userRecordMock);
 
             // Act
-            FirebaseService firebaseService = new FirebaseService(firebaseAuthMock);
+            FirebaseService firebaseService = new FirebaseServiceImpl(firebaseAuthMock);
 
             // Assert
             assertThrows(TokenCustomizationException.class, () -> firebaseService.assignClaimsToUser(testUserId, null));
@@ -449,7 +450,7 @@ public class FirebaseServiceUnitTest {
             FirebaseAuthMock.mockGetUser(userRecordMock);
 
             // Act
-            FirebaseService firebaseService = new FirebaseService(firebaseAuthMock);
+            FirebaseService firebaseService = new FirebaseServiceImpl(firebaseAuthMock);
 
             // Assert
             assertDoesNotThrow(() -> firebaseService.assignClaimsToUser(testUserId, Collections.emptyMap()));
@@ -467,7 +468,7 @@ public class FirebaseServiceUnitTest {
             FirebaseAuthMock.mockSetCustomUserClaims(firebaseAuthException);
 
             // Act
-            FirebaseService firebaseService = new FirebaseService(firebaseAuthMock);
+            FirebaseService firebaseService = new FirebaseServiceImpl(firebaseAuthMock);
 
             // Assert
             assertThrows(

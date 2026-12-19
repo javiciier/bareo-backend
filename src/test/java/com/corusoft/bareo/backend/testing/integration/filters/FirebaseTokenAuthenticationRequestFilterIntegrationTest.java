@@ -6,6 +6,8 @@
  */
 package com.corusoft.bareo.backend.testing.integration.filters;
 
+import com.corusoft.bareo.backend.application.service.thirdparty.FirebaseService;
+import com.corusoft.bareo.backend.infrastructure.thirdparty.firebase.FirebaseServiceImpl;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -15,7 +17,6 @@ import com.corusoft.bareo.backend.application.usecase.authentication.result.Goog
 import com.corusoft.bareo.backend.domain.entity.user.User;
 import com.corusoft.bareo.backend.domain.entity.user.vo.UserId;
 import com.corusoft.bareo.backend.infrastructure.config.security.filters.FirebaseTokenAuthenticationRequestFilter;
-import com.corusoft.bareo.backend.infrastructure.thirdparty.firebase.FirebaseService;
 import com.corusoft.bareo.backend.infrastructure.thirdparty.firebase.security.FirebaseAuthenticatedUserDetails;
 import com.corusoft.bareo.backend.presentation.api.ApiResponse;
 import com.corusoft.bareo.backend.presentation.dto.auth.request.GoogleLoginRequest;
@@ -41,7 +42,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.client.RestTestClient.ResponseSpec;
 
-import static com.corusoft.bareo.backend.application.usecase.authentication.GoogleLoginUseCase.DEFAULT_NEW_USER_CLAIMS;
+import static com.corusoft.bareo.backend.infrastructure.usecase.authentication.GoogleLoginUseCaseImpl.DEFAULT_NEW_USER_CLAIMS;
 import static com.corusoft.bareo.backend.infrastructure.config.security.SecurityConstants.PREFIX_BEARER_TOKEN;
 import static com.corusoft.bareo.backend.testing.dataset.generator.TestUserDatasetGenerator.RAW_JWT_TOKEN;
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -66,7 +67,7 @@ public class FirebaseTokenAuthenticationRequestFilterIntegrationTest {
     private AuthenticationService authenticationService;
 
     @MockitoBean
-    private FirebaseService firebaseService;
+    private FirebaseServiceImpl firebaseService;
 
     @MockitoBean
     private GoogleLoginUseCase googleLoginUseCase;

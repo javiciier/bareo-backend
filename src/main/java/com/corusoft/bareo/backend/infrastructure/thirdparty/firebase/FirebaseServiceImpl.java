@@ -6,6 +6,7 @@
  */
 package com.corusoft.bareo.backend.infrastructure.thirdparty.firebase;
 
+import com.corusoft.bareo.backend.application.service.thirdparty.FirebaseService;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -27,14 +28,15 @@ import org.springframework.stereotype.Service;
 
 @Slf4j
 @Service
-public class FirebaseService {
+public class FirebaseServiceImpl implements FirebaseService {
 
     private final FirebaseAuth firebaseAuth;
 
-    public FirebaseService(FirebaseAuth firebaseAuth) {
+    public FirebaseServiceImpl(FirebaseAuth firebaseAuth) {
         this.firebaseAuth = firebaseAuth;
     }
 
+    @Override
     public UserRecord getUser(UserId userId) throws UserNotFoundException {
         try {
             return firebaseAuth.getUser(userId.value());
@@ -44,6 +46,7 @@ public class FirebaseService {
         }
     }
 
+    @Override
     public FirebaseToken verifyToken(String token)
             throws IllegalArgumentException, ExpiredTokenException, InvalidTokenException, FirebaseAuthException {
         try {
@@ -67,6 +70,7 @@ public class FirebaseService {
         }
     }
 
+    @Override
     public void revokeToken(UserId userId) throws InvalidTokenException {
         try {
             firebaseAuth.revokeRefreshTokens(userId.value());
@@ -86,6 +90,7 @@ public class FirebaseService {
         }
     }
 
+    @Override
     public void removeUser(UserId userId) throws UserNotFoundException {
         try {
             firebaseAuth.deleteUser(userId.value());
@@ -101,10 +106,12 @@ public class FirebaseService {
         }
     }
 
+    @Override
     public Map<String, Object> getClaimsForUser(UserId userId) throws UserNotFoundException {
         return getUser(userId).getCustomClaims();
     }
 
+    @Override
     public void assignClaimsToUser(UserId userId, Map<String, Object> claims)
             throws UserNotFoundException, TokenCustomizationException {
         if (claims == null) {

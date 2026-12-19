@@ -6,6 +6,8 @@
  */
 package com.corusoft.bareo.backend.infrastructure.config.security.filters;
 
+import com.corusoft.bareo.backend.application.service.thirdparty.FirebaseService;
+import com.corusoft.bareo.backend.infrastructure.thirdparty.firebase.FirebaseServiceImpl;
 import java.io.IOException;
 import java.util.HashSet;
 import java.util.Map;
@@ -22,7 +24,6 @@ import com.corusoft.bareo.backend.application.service.authentication.Authenticat
 import com.corusoft.bareo.backend.domain.entity.user.vo.UserId;
 import com.corusoft.bareo.backend.domain.exception.auth.InvalidTokenException;
 import com.corusoft.bareo.backend.domain.shared.enums.UserRole;
-import com.corusoft.bareo.backend.infrastructure.thirdparty.firebase.FirebaseService;
 import com.corusoft.bareo.backend.infrastructure.thirdparty.firebase.security.FirebaseAuthenticatedUserDetails;
 
 import com.google.firebase.auth.FirebaseAuthException;
@@ -52,7 +53,7 @@ public class FirebaseTokenAuthenticationRequestFilter extends OncePerRequestFilt
     private final AuthenticationService authenticationService;
 
     public FirebaseTokenAuthenticationRequestFilter(
-            FirebaseService firebaseService, AuthenticationService authenticationService) {
+            FirebaseServiceImpl firebaseService, AuthenticationService authenticationService) {
         this.firebaseService = firebaseService;
         this.authenticationService = authenticationService;
     }

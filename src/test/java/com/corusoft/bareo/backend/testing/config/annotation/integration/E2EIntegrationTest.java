@@ -11,7 +11,7 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
-import com.corusoft.bareo.backend.presentation.MessageTranslator;
+import com.corusoft.bareo.backend.shared.MessageTranslator;
 import com.corusoft.bareo.backend.testing.config.ControllerTestConfiguration;
 import com.corusoft.bareo.backend.testing.config.TestContainersConfiguration;
 import com.corusoft.bareo.backend.testing.config.annotation.BaseTestConfig;
