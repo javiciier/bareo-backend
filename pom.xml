@@ -203,13 +203,6 @@
       <artifactId>mockito-core</artifactId>
       <scope>test</scope>
     </dependency>
-    
-    <dependency>
-      <groupId>com.tngtech.archunit</groupId>
-      <artifactId>archunit</artifactId>
-      <version>${archunit.version}</version>
-      <scope>test</scope>
-    </dependency>
 		
 	</dependencies>
 
@@ -324,8 +317,11 @@
 
           <java>
             <includes>
-              <include>src/**/*.java</include>
+              <include>src/main/*.java</include>
             </includes>
+            <excludes>
+              <exclude>src/test/java/**/testing/architecture/*.java</exclude>
+            </excludes>
             <!-- Palantir Java Style -->
             <palantirJavaFormat>
               <formatJavadoc>true</formatJavadoc>
@@ -410,6 +406,19 @@
           <version>${junit-jupiter.version}</version>
           <scope>test</scope>
         </dependency>
+
+        <dependency>
+          <groupId>com.tngtech.archunit</groupId>
+          <artifactId>archunit</artifactId>
+          <version>${archunit.version}</version>
+          <scope>test</scope>
+        </dependency>
+
+        <dependency><groupId>com.tngtech.archunit</groupId>
+          <artifactId>archunit-junit6</artifactId>
+          <version>${archunit.version}</version>
+          <scope>test</scope>
+        </dependency>
       </dependencies>
       
       <build>
@@ -443,6 +452,17 @@
                 <configuration>
                   <skip>true</skip>
                 </configuration>
+              </execution>
+
+              <!-- Architecture unit tests -->
+              <execution>
+                <id>00-architecture-unit-tests-execution</id>
+                <configuration>
+                  <groups>architecture</groups>
+                </configuration>
+                <goals>
+                  <goal>test</goal>
+                </goals>
               </execution>
 
               <!-- Domain tests -->
@@ -524,7 +544,7 @@
             <configuration>
               <classifier/>
               <layout>JAR</layout>
-              <mainClass>com.corusoft.bareo.bareobackend.BareoBackendApplication</mainClass>
+              <mainClass>com.corusoft.bareo.backend.BareoBackendApplication</mainClass>
               <excludeDockerCompose>true</excludeDockerCompose>
                 <layers>
                   <enabled>true</enabled>

@@ -7,6 +7,7 @@ on:
       - release
       - hotfix
       - develop
+      - misc
       - staging
   pull_request:
     types:
