@@ -57,9 +57,9 @@ public class GenericControllerAdvice {
     @ResponseBody
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     @ExceptionHandler({RuntimeException.class})
-    public ApiResponse<ApiErrorResponseBody> handleUnexpectedExceptions(Exception ex) {
+    public ApiResponse<ApiErrorResponseBody> handleUnexpectedExceptions(Exception ex, Locale locale) {
         logger.error("An uncaught exception was thrown on runtime: {}", ex.getClass());
-        String errorMessage = translator.generateMessage(ex);
+        String errorMessage = translator.generateMessage(ex, locale);
 
         return error(HttpStatus.INTERNAL_SERVER_ERROR, errorMessage, ex);
     }
@@ -67,9 +67,9 @@ public class GenericControllerAdvice {
     @ResponseBody
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     @ExceptionHandler({NullPointerException.class})
-    public ApiResponse<ApiErrorResponseBody> handleNullPointerExceptions(NullPointerException ex) {
+    public ApiResponse<ApiErrorResponseBody> handleNullPointerExceptions(NullPointerException ex, Locale locale) {
         logError(ex);
-        String errorMessage = translator.generateMessage(ex);
+        String errorMessage = translator.generateMessage(ex, locale);
 
         return error(HttpStatus.INTERNAL_SERVER_ERROR, errorMessage, ex);
     }
@@ -77,9 +77,9 @@ public class GenericControllerAdvice {
     @ResponseBody
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     @ExceptionHandler({IllegalArgumentException.class})
-    public ApiResponse<ApiErrorResponseBody> handleIllegalArgumentException(IllegalArgumentException ex) {
+    public ApiResponse<ApiErrorResponseBody> handleIllegalArgumentException(IllegalArgumentException ex, Locale locale) {
         logError(ex);
-        String errorMessage = translator.generateMessage(ex);
+        String errorMessage = translator.generateMessage(ex, locale);
 
         return error(HttpStatus.BAD_REQUEST, errorMessage, ex);
     }
@@ -89,8 +89,7 @@ public class GenericControllerAdvice {
     @ResponseBody
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ApiResponse<ApiErrorResponseBody> handleMethodArgumentNotValid(
-            MethodArgumentNotValidException ex, Locale locale) {
+    public ApiResponse<ApiErrorResponseBody> handleMethodArgumentNotValid(MethodArgumentNotValidException ex, Locale locale) {
         logError(ex);
 
         List<ApiValidationErrorDetails> errorsList = ex.getBindingResult().getFieldErrors().stream()
@@ -126,13 +125,13 @@ public class GenericControllerAdvice {
     }
 
     @ResponseBody
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
     @ExceptionHandler(BadCredentialsException.class)
     public ApiResponse<ApiErrorResponseBody> handleBadCredentialsException(BadCredentialsException ex, Locale locale) {
         logError(ex);
         String errorMessage = translator.generateMessage(ex, locale);
 
-        return error(HttpStatus.BAD_REQUEST, errorMessage, ex);
+        return error(HttpStatus.UNAUTHORIZED, errorMessage, ex);
     }
 
     // endregion Spring exception handlers

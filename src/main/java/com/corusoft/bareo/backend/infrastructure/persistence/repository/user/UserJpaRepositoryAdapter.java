@@ -6,6 +6,7 @@
  */
 package com.corusoft.bareo.backend.infrastructure.persistence.repository.user;
 
+import com.corusoft.bareo.backend.infrastructure.persistence.AbstractJpaRepositoryAdapter;
 import java.util.Optional;
 
 import com.corusoft.bareo.backend.domain.entity.user.User;
@@ -16,38 +17,25 @@ import com.corusoft.bareo.backend.infrastructure.persistence.mapper.user.UserDat
 
 import org.springframework.stereotype.Component;
 
-import static java.util.Objects.isNull;
-
 @Component
-public class UserJpaRepositoryAdapter implements UserRepository {
-
-    private final SpringDataUserRepository jpaRepository;
-    private final UserDatabaseEntityMapper mapper;
+public class UserJpaRepositoryAdapter extends AbstractJpaRepositoryAdapter<User, UserEntity, String, SpringDataUserRepository> implements UserRepository {
 
     public UserJpaRepositoryAdapter(SpringDataUserRepository jpaRepository, UserDatabaseEntityMapper mapper) {
-        this.jpaRepository = jpaRepository;
-        this.mapper = mapper;
+        super(jpaRepository, mapper);
     }
 
     @Override
     public User save(User user) {
-        UserEntity databaseEntity = mapper.mapToDatabase(user);
-        databaseEntity = jpaRepository.save(databaseEntity);
-
-        return mapper.mapToDomain(databaseEntity);
+        return super.save(user);
     }
 
     @Override
     public Optional<User> findById(UserId id) {
-        if (isNull(id)) {
-            return Optional.empty();
-        }
-
-        return jpaRepository.findById(id.value()).map(mapper::mapToDomain);
+        return super.findByPrimitiveId(id.value());
     }
 
     @Override
     public void delete(UserId id) throws IllegalArgumentException {
-        jpaRepository.deleteById(id.value());
+        super.delete(id.value());
     }
 }

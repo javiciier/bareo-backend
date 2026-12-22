@@ -6,91 +6,71 @@
  */
 package com.corusoft.bareo.backend.infrastructure.config.security.filters;
 
-import com.corusoft.bareo.backend.application.service.thirdparty.FirebaseService;
-import com.corusoft.bareo.backend.infrastructure.thirdparty.firebase.FirebaseServiceImpl;
-import java.io.IOException;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
+import static com.corusoft.bareo.backend.infrastructure.config.security.SecurityConstants.PREFIX_BEARER_TOKEN;
+import static com.corusoft.bareo.backend.infrastructure.config.security.SecurityConstants.USER_ID_REQUEST_ATTRIBUTE;
+import static java.util.Objects.isNull;
 
+import com.corusoft.bareo.backend.application.service.authentication.AuthenticationService;
+import com.corusoft.bareo.backend.domain.entity.user.vo.UserId;
+import com.corusoft.bareo.backend.infrastructure.thirdparty.firebase.security.FirebaseAuthenticatedUserDetails;
+import com.google.firebase.auth.FirebaseToken;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-
+import java.io.IOException;
 import lombok.extern.slf4j.Slf4j;
-
-import com.corusoft.bareo.backend.application.service.authentication.AuthenticationService;
-import com.corusoft.bareo.backend.domain.entity.user.vo.UserId;
-import com.corusoft.bareo.backend.domain.exception.auth.InvalidTokenException;
-import com.corusoft.bareo.backend.domain.shared.enums.UserRole;
-import com.corusoft.bareo.backend.infrastructure.thirdparty.firebase.security.FirebaseAuthenticatedUserDetails;
-
-import com.google.firebase.auth.FirebaseAuthException;
-import com.google.firebase.auth.FirebaseToken;
-
 import org.jspecify.annotations.NonNull;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
-
-import static com.corusoft.bareo.backend.infrastructure.config.security.SecurityConstants.PREFIX_BEARER_TOKEN;
-import static com.corusoft.bareo.backend.infrastructure.config.security.SecurityConstants.USER_ID_REQUEST_ATTRIBUTE;
-import static com.corusoft.bareo.backend.infrastructure.config.security.TokenClaim.ROLE_CLAIM;
-import static java.util.Objects.isNull;
+import org.springframework.web.servlet.HandlerExceptionResolver;
 
 /** Filter to validate and authenticate requests using Firebase Authentication. */
 @Slf4j
 @Component
 public class FirebaseTokenAuthenticationRequestFilter extends OncePerRequestFilter {
 
-    private final FirebaseService firebaseService;
     private final AuthenticationService authenticationService;
+    private final HandlerExceptionResolver handlerExceptionResolver;
 
     public FirebaseTokenAuthenticationRequestFilter(
-            FirebaseServiceImpl firebaseService, AuthenticationService authenticationService) {
-        this.firebaseService = firebaseService;
+        AuthenticationService authenticationService,
+        @Qualifier("handlerExceptionResolver") HandlerExceptionResolver handlerExceptionResolver) {
         this.authenticationService = authenticationService;
+        this.handlerExceptionResolver = handlerExceptionResolver;
     }
 
     @Override
     protected void doFilterInternal(
             @NonNull HttpServletRequest request,
             @NonNull HttpServletResponse response,
-            @NonNull FilterChain filterChain)
-            throws ServletException, IOException {
-        String authorizationHeaderToken = null;
-        UsernamePasswordAuthenticationToken authToken;
+            @NonNull FilterChain filterChain) {
         try {
-            authorizationHeaderToken = extractTokenFromRequest(request);
-            FirebaseToken firebaseToken = authenticationService.verifyToken(authorizationHeaderToken);
-            authToken = buildAuthenticationToken(firebaseToken, request);
-        } catch (InvalidTokenException e) {
-            logger.error("Could not verify token: {}", authorizationHeaderToken);
-            throw new BadCredentialsException(e.getMessage());
-        } catch (BadCredentialsException e) {
-            logger.error("Unexpected error when extracting token from request: {}", e.getMessage());
-            throw e;
-        } catch (FirebaseAuthException e) {
-            logger.error("Unexpected error when verifying token: {}", authorizationHeaderToken);
-            throw new RuntimeException(e);
-        }
+            String requestToken = extractTokenFromRequest(request);
+            FirebaseToken firebaseToken = authenticationService.verifyToken(requestToken);
+            UsernamePasswordAuthenticationToken authToken = buildAuthenticationToken(firebaseToken, request);
 
-        SecurityContextHolder.getContext().setAuthentication(authToken);
-        // Continue filtering requests
-        filterChain.doFilter(request, response);
+            SecurityContextHolder.getContext().setAuthentication(authToken);
+
+            // Continue filtering requests
+            filterChain.doFilter(request, response);
+        } catch (Exception e) {
+            logger.error("Error authenticating user with Firebase token: {}", e.getMessage());
+            // Delegate expeptions to common controller advices
+            handlerExceptionResolver.resolveException(request, response, null, e);
+        }
     }
 
     private String extractTokenFromRequest(HttpServletRequest req) throws BadCredentialsException {
         // Check response contains Authorization header
         String authHeader = req.getHeader(HttpHeaders.AUTHORIZATION);
         if (isNull(authHeader)) {
-            String message = "Request does not contain the '%s' header".formatted(HttpHeaders.AUTHORIZATION);
+            String message = "Missing request '%s' header".formatted(HttpHeaders.AUTHORIZATION);
             logger.error(message);
             throw new BadCredentialsException(message);
         }
@@ -116,40 +96,15 @@ public class FirebaseTokenAuthenticationRequestFilter extends OncePerRequestFilt
         return token;
     }
 
-    private static UserId persistUserIdInContext(FirebaseToken token, HttpServletRequest req) {
-        // Add user related values from token into security context
-        UserId userId = new UserId(token.getUid());
-        req.setAttribute(USER_ID_REQUEST_ATTRIBUTE, userId);
-        return userId;
-    }
-
     private UsernamePasswordAuthenticationToken buildAuthenticationToken(FirebaseToken token, HttpServletRequest req)
             throws BadCredentialsException {
         if (isNull(token)) {
             throw new BadCredentialsException("Firebase token is null");
         }
 
-        UserId userId = persistUserIdInContext(token, req);
-        FirebaseAuthenticatedUserDetails userDetails = new FirebaseAuthenticatedUserDetails(token);
+        req.setAttribute(USER_ID_REQUEST_ATTRIBUTE, new UserId(token.getUid()));
+        FirebaseAuthenticatedUserDetails principalUserDetails = new FirebaseAuthenticatedUserDetails(token);
 
-        // Assign role to user
-        Set<GrantedAuthority> authorities = HashSet.newHashSet(1);
-        UserRole role = getRoleForUser(userId);
-        if (role != null) {
-            authorities.add(new SimpleGrantedAuthority(role.name()));
-        }
-
-        return new UsernamePasswordAuthenticationToken(userDetails, token, authorities);
-    }
-
-    private UserRole getRoleForUser(UserId userId) {
-        Map<String, Object> claims = firebaseService.getClaimsForUser(userId);
-        if (claims.isEmpty()) {
-            logger.debug("User '{}' has no roles assigned", userId);
-            return null;
-        }
-
-        String claim = (String) claims.get(ROLE_CLAIM.getClaimName());
-        return UserRole.valueOf(claim);
+        return new UsernamePasswordAuthenticationToken(principalUserDetails, token);
     }
 }

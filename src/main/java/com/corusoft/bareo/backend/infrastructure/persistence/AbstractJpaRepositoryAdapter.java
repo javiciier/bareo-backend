@@ -12,13 +12,15 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import static java.util.Objects.isNull;
 
-public abstract class AbstractJpaRepositoryAdapter<DOMAIN, ENTITY, ID> {
+public abstract class AbstractJpaRepositoryAdapter<DOMAIN, ENTITY, ID, REPOSITORY extends JpaRepository<ENTITY, ID>> {
 
-    protected final JpaRepository<ENTITY, ID> jpaRepository;
+    protected final REPOSITORY jpaRepository;
     protected final DatabaseEntityMapper<DOMAIN, ENTITY> databaseEntityMapper;
 
     public AbstractJpaRepositoryAdapter(
-            JpaRepository<ENTITY, ID> jpaRepository, DatabaseEntityMapper<DOMAIN, ENTITY> databaseEntityMapper) {
+        REPOSITORY jpaRepository,
+        DatabaseEntityMapper<DOMAIN, ENTITY> databaseEntityMapper
+    ) {
         this.jpaRepository = jpaRepository;
         this.databaseEntityMapper = databaseEntityMapper;
     }
@@ -28,6 +30,10 @@ public abstract class AbstractJpaRepositoryAdapter<DOMAIN, ENTITY, ID> {
         entityToSave = jpaRepository.save(entityToSave);
 
         return databaseEntityMapper.mapToDomain(entityToSave);
+    }
+
+    public void delete(ID id) {
+        jpaRepository.deleteById(id);
     }
 
     protected Optional<DOMAIN> findByPrimitiveId(ID id) {

@@ -6,6 +6,7 @@
  */
 package com.corusoft.bareo.backend.presentation.controller.advice;
 
+import com.corusoft.bareo.backend.presentation.api.error.ServiceException;
 import java.util.Locale;
 
 import lombok.ToString;
@@ -43,6 +44,16 @@ public class DomainControllerAdvice {
 
     private void logError(Exception ex) {
         logger.error("A {} exception was thrown", ex.getClass().getSimpleName());
+    }
+
+    @ResponseBody
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    @ExceptionHandler({ServiceException.class})
+    public ApiResponse<ApiErrorResponseBody> handleServiceException(ServiceException ex, Locale locale) {
+        logError(ex);
+        String errorMessage = translator.generateMessage(ex, locale);
+
+        return error(HttpStatus.INTERNAL_SERVER_ERROR, errorMessage, ex);
     }
 
     @ResponseBody

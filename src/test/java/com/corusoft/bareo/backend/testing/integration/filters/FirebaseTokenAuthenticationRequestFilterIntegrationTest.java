@@ -6,8 +6,6 @@
  */
 package com.corusoft.bareo.backend.testing.integration.filters;
 
-import com.corusoft.bareo.backend.application.service.thirdparty.FirebaseService;
-import com.corusoft.bareo.backend.infrastructure.thirdparty.firebase.FirebaseServiceImpl;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -15,7 +13,6 @@ import com.corusoft.bareo.backend.application.service.authentication.Authenticat
 import com.corusoft.bareo.backend.application.usecase.authentication.GoogleLoginUseCase;
 import com.corusoft.bareo.backend.application.usecase.authentication.result.GoogleLoginUseCaseResult;
 import com.corusoft.bareo.backend.domain.entity.user.User;
-import com.corusoft.bareo.backend.domain.entity.user.vo.UserId;
 import com.corusoft.bareo.backend.infrastructure.config.security.filters.FirebaseTokenAuthenticationRequestFilter;
 import com.corusoft.bareo.backend.infrastructure.thirdparty.firebase.security.FirebaseAuthenticatedUserDetails;
 import com.corusoft.bareo.backend.presentation.api.ApiResponse;
@@ -42,7 +39,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.client.RestTestClient.ResponseSpec;
 
-import static com.corusoft.bareo.backend.infrastructure.usecase.authentication.GoogleLoginUseCaseImpl.DEFAULT_NEW_USER_CLAIMS;
 import static com.corusoft.bareo.backend.infrastructure.config.security.SecurityConstants.PREFIX_BEARER_TOKEN;
 import static com.corusoft.bareo.backend.testing.dataset.generator.TestUserDatasetGenerator.RAW_JWT_TOKEN;
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -67,16 +63,12 @@ public class FirebaseTokenAuthenticationRequestFilterIntegrationTest {
     private AuthenticationService authenticationService;
 
     @MockitoBean
-    private FirebaseServiceImpl firebaseService;
-
-    @MockitoBean
     private GoogleLoginUseCase googleLoginUseCase;
 
     @ParameterizedTest
     @MethodSource("com.corusoft.bareo.backend.testing.config.ControllerTestConfiguration#supportedLocales")
     void when_doFilter_then_filterIsApplied(Locale locale) throws FirebaseAuthException {
         // Arrange
-        when(firebaseService.getClaimsForUser(any(UserId.class))).thenReturn(DEFAULT_NEW_USER_CLAIMS);
         FirebaseToken firebaseToken = FirebaseAuthMock.mockFirebaseToken(testUser);
         when(authenticationService.verifyToken(RAW_JWT_TOKEN)).thenReturn(firebaseToken);
         when(googleLoginUseCase.execute(any())).thenReturn(new GoogleLoginUseCaseResult(testUser));
@@ -105,7 +97,6 @@ public class FirebaseTokenAuthenticationRequestFilterIntegrationTest {
         AtomicReference<Authentication> capturedAuthentication = new AtomicReference<>();
 
         // Arrange
-        when(firebaseService.getClaimsForUser(any(UserId.class))).thenReturn(DEFAULT_NEW_USER_CLAIMS);
         FirebaseToken firebaseToken = FirebaseAuthMock.mockFirebaseToken(testUser);
         when(authenticationService.verifyToken(RAW_JWT_TOKEN)).thenReturn(firebaseToken);
         when(googleLoginUseCase.execute(any())).thenAnswer(_ -> {
@@ -129,14 +120,14 @@ public class FirebaseTokenAuthenticationRequestFilterIntegrationTest {
         assertAll(
                 "Check authentication is persisted in SecurityContextHolder",
                 () -> assertNotNull(authentication, "Authentication should not be null"),
-                () -> assertNotNull(
-                        authentication.getPrincipal(), "Authentication Principal entity should not be null"),
+                () -> assertNotNull(authentication.getPrincipal(), "Authentication Principal entity should not be null"),
                 () -> assertInstanceOf(FirebaseAuthenticatedUserDetails.class, authentication.getPrincipal()));
         FirebaseAuthenticatedUserDetails userDetails = (FirebaseAuthenticatedUserDetails) authentication.getPrincipal();
         assertAll(
                 "Check FirebaseAuthenticatedUserDetails properties stored in SecurityContextHolder",
                 () -> assertEquals(testUser.getId().value(), userDetails.getUid()),
                 () -> assertEquals(testUser.getEmail().value(), userDetails.getEmail()),
+                () -> assertEquals(testUser.getEmail().value(), userDetails.getUsername()),
                 () -> assertNull(userDetails.getPassword()),
                 () -> assertTrue(userDetails.getAuthorities().isEmpty()));
     }

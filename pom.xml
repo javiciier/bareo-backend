@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>4.2.0</version>
+		<version>4.2.1</version>
 		<relativePath/>
 	</parent>
 	
@@ -101,6 +101,10 @@
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-configuration-processor</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-actuator</artifactId>
     </dependency>
 
     <!-- Spring testing -->
@@ -319,9 +323,6 @@
             <includes>
               <include>src/main/*.java</include>
             </includes>
-            <excludes>
-              <exclude>src/test/java/**/testing/architecture/*.java</exclude>
-            </excludes>
             <!-- Palantir Java Style -->
             <palantirJavaFormat>
               <formatJavadoc>true</formatJavadoc>

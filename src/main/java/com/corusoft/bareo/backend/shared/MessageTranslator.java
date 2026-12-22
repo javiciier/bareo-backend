@@ -35,16 +35,6 @@ public class MessageTranslator {
      * Returns the translation for the given {@link DomainException}.
      *
      * @param e Exception to translate
-     * @return The translated message for the given exception
-     */
-    public String generateMessage(DomainException e) {
-        return generateMessage(e.getI18nKey(), e.getI18nArgs());
-    }
-
-    /**
-     * Returns the translation for the given {@link DomainException}.
-     *
-     * @param e Exception to translate
      * @param locale Locale to use for the translation
      * @return The translated message for the given exception
      */
@@ -56,32 +46,11 @@ public class MessageTranslator {
      * Returns the translation for the given {@code exception}.
      *
      * @param e Exception to translate
-     * @return The translated message
-     */
-    public String generateMessage(Exception e) {
-        return generateMessage(e.getClass().getName(), null);
-    }
-
-    /**
-     * Returns the translation for the given {@code exception}.
-     *
-     * @param e Exception to translate
      * @param locale Locale to use for the translation
      * @return The translated message
      */
     public String generateMessage(Exception e, Locale locale) {
         return generateMessage(e.getClass().getName(), null, locale);
-    }
-
-    /**
-     * Returns the translation for the given {@code key} using the given {@code locale}.
-     *
-     * @param key Key of the message to translate
-     * @param args Values for the placeholders in the message template
-     * @return The translated message
-     */
-    public String generateMessage(String key, Object[] args) {
-        return generateMessage(key, args, null);
     }
 
     /**
@@ -114,9 +83,7 @@ public class MessageTranslator {
     private String generateFallbackMessage(String key, Locale locale) {
         Object[] args = new Object[] {key};
 
-        String fallbackMessage =
-                messageSource.getMessage(NO_TRANSLATION_AVAILABLE_KEY, args, NO_TRANSLATION_AVAILABLE_MESSAGE, locale);
-
+        String fallbackMessage = messageSource.getMessage(NO_TRANSLATION_AVAILABLE_KEY, args, NO_TRANSLATION_AVAILABLE_MESSAGE, locale);
         if (isNull(fallbackMessage)) {
             logger.warn("No fallback translation was found");
         }

@@ -29,30 +29,26 @@ public class FirebaseAuthenticatedUserDetails implements UserDetails {
     private final String name;
     private final String email;
     private final String picture;
-    private final transient Map<String, Object> claims;
+    private final Map<String, Object> claims;
+    private final Collection<? extends GrantedAuthority> authorities;
 
     public FirebaseAuthenticatedUserDetails(FirebaseToken token) {
+        this(token, token.getClaims());
+    }
+
+    public FirebaseAuthenticatedUserDetails(FirebaseToken token, Map<String, Object> claims) {
         this.uid = token.getUid();
         this.name = token.getName();
         this.email = token.getEmail();
         this.picture = token.getPicture();
-        this.claims = token.getClaims();
+        this.claims = claims != null ? claims : token.getClaims();
+        this.authorities = extractAuthoritiesFromClaims(claims);
     }
 
     @Override
     @NullMarked
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        if (isNull(getClaims())) {
-            return Set.of();
-        }
-
-        Object roleClaim = getClaims().get(ROLE_CLAIM.getClaimName());
-        if (isNull(roleClaim)) {
-            return Set.of();
-        }
-
-        String principal = (String) roleClaim;
-        return Set.of(new SimpleGrantedAuthority(principal));
+        return this.authorities;
     }
 
     @Override
@@ -64,5 +60,18 @@ public class FirebaseAuthenticatedUserDetails implements UserDetails {
     @NullMarked
     public String getUsername() {
         return email;
+    }
+
+    private static Collection<? extends GrantedAuthority> extractAuthoritiesFromClaims(Map<String, Object> claims) {
+        if (isNull(claims) || claims.isEmpty()) {
+            return Set.of();
+        }
+
+        Object roleClaim = claims.get(ROLE_CLAIM.getClaimName());
+        if (isNull(roleClaim)) {
+            return Set.of();
+        }
+
+        return Set.of(new SimpleGrantedAuthority(roleClaim.toString()));
     }
 }
