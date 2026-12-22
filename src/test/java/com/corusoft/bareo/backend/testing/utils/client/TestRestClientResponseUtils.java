@@ -164,10 +164,13 @@ public class TestRestClientResponseUtils {
         assertEquals(
                 expectedException.getClass().getCanonicalName(),
                 errorBody.exception(),
-                "Exception class does not match");
+                "Exception class does not match"
+        );
+        assertNotNull(errorBody.message(), "Error message is null");
         if (expectedMessage != null) {
-            assertNotNull(errorBody.message(), "Error message is null");
-            assertEquals(expectedMessage, errorBody.message(), "Error message does not match");
+            assertEquals(expectedMessage, errorBody.message(), "Error message does not match with expected error body message");
+        } else {
+            assertEquals(expectedException.getMessage(), errorBody.debugMessage(), "Error message does not match with expected exception message");
         }
 
         return errorBody;

@@ -75,7 +75,7 @@ public class FirebaseTokenAuthenticationRequestFilter extends OncePerRequestFilt
             throw new BadCredentialsException(message);
         }
         if (authHeader.strip().isBlank()) {
-            String message = "Request header '%s' is empty".formatted(HttpHeaders.AUTHORIZATION);
+            String message = "Request header '%s' is blank or empty".formatted(HttpHeaders.AUTHORIZATION);
             logger.error(message);
             throw new BadCredentialsException(message);
         }
@@ -99,7 +99,9 @@ public class FirebaseTokenAuthenticationRequestFilter extends OncePerRequestFilt
     private UsernamePasswordAuthenticationToken buildAuthenticationToken(FirebaseToken token, HttpServletRequest req)
             throws BadCredentialsException {
         if (isNull(token)) {
-            throw new BadCredentialsException("Firebase token is null");
+            String message = "Non existent or malformed token in request";
+            logger.debug(message);
+            throw new BadCredentialsException(message);
         }
 
         req.setAttribute(USER_ID_REQUEST_ATTRIBUTE, new UserId(token.getUid()));

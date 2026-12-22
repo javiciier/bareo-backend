@@ -89,9 +89,14 @@ public class FirebaseAuthMock {
     }
 
     public static FirebaseToken mockFirebaseToken(User expectedUser) {
+        return mockFirebaseToken(expectedUser, null);
+    }
+
+    public static FirebaseToken mockFirebaseToken(User expectedUser, Map<String, Object> customClaims) {
         FirebaseToken mockedToken = mockFirebaseToken();
         when(mockedToken.getUid()).thenReturn(expectedUser.getId().value());
         when(mockedToken.getEmail()).thenReturn(expectedUser.getEmail().value());
+        when(mockedToken.getClaims()).thenReturn(customClaims);
 
         return mockedToken;
     }
