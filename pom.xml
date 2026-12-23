@@ -597,6 +597,7 @@
             <configuration>
               <rules combine.children="append">
                 <banDuplicatePomDependencyVersions/>
+                <dependencyConvergence/>
                 <reactorModuleConvergence/>
                 <requireActiveProfile>
                   <message>The current Maven profile for running application in production is not enabled</message>
