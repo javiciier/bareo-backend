@@ -9,9 +9,35 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>4.2.0</version>
+		<version>4.2.1</version>
 		<relativePath/>
 	</parent>
+
+	<repositories>
+	  <repository>
+      <id>maven-central</id>
+      <name>Maven Central</name>
+      <url>https://repo1.maven.org/maven2/</url>
+    </repository>
+    <repository>
+      <id>google-maven</id>
+      <name>Google Maven Repository</name>
+      <url>https://maven.google.com/</url>
+    </repository>
+  </repositories>
+
+  <pluginRepositories>
+    <pluginRepository>
+      <id>central</id>
+      <name>Maven Central</name>
+      <url>https://repo1.maven.org/maven2/</url>
+    </pluginRepository>
+    <pluginRepository>
+      <id>google-maven</id>
+      <name>Google Maven Plugin Repository</name>
+      <url>https://maven.google.com/</url>
+    </pluginRepository>
+  </pluginRepositories>
 	
 	<groupId>com.corusoft.bareo</groupId>
 	<artifactId>bareo-backend</artifactId>
@@ -46,12 +72,11 @@
 	  <!-- Dependencies versions -->
 	  <archunit.version>1.5.1</archunit.version>
     <firebase-admin.version>9.12.0</firebase-admin.version>
-    <firestore.version>3.54.0</firestore.version>
-    <hibernate.spatial.version>7.4.17.Final</hibernate.spatial.version>
-	  <jacoco.version>0.8.16</jacoco.version>
+    <hibernate-spatial.version>7.4.18.Final</hibernate-spatial.version>
     <jts-core.version>1.20.0</jts-core.version>
 
     <!-- Plugins versions -->
+	  <jacoco.plugin.version>0.8.16</jacoco.plugin.version>
     <spotless.plugin.version>3.12.0</spotless.plugin.version>
 
 	</properties>
@@ -101,6 +126,10 @@
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-configuration-processor</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-actuator</artifactId>
     </dependency>
 
     <!-- Spring testing -->
@@ -160,7 +189,7 @@
     <dependency>
       <groupId>org.hibernate.orm</groupId>
       <artifactId>hibernate-spatial</artifactId>
-      <version>${hibernate.spatial.version}</version>
+      <version>${hibernate-spatial.version}</version>
     </dependency>
     
   <!-- Google -->
@@ -175,18 +204,7 @@
         </exclusion>
       </exclusions>
     </dependency>
-    <dependency>
-      <groupId>com.google.cloud</groupId>
-      <artifactId>google-cloud-firestore</artifactId>
-      <version>${firestore.version}</version>
-      <exclusions>
-        <exclusion>
-          <groupId>commons-logging</groupId>
-          <artifactId>commons-logging</artifactId>
-        </exclusion>
-      </exclusions>
-    </dependency>
-    
+
     <!-- Java libraries -->
     <dependency>
     	<groupId>org.projectlombok</groupId>
@@ -201,13 +219,6 @@
     <dependency>
       <groupId>org.mockito</groupId>
       <artifactId>mockito-core</artifactId>
-      <scope>test</scope>
-    </dependency>
-    
-    <dependency>
-      <groupId>com.tngtech.archunit</groupId>
-      <artifactId>archunit</artifactId>
-      <version>${archunit.version}</version>
       <scope>test</scope>
     </dependency>
 		
@@ -278,7 +289,7 @@
       <plugin>
         <groupId>org.jacoco</groupId>
         <artifactId>jacoco-maven-plugin</artifactId>
-        <version>${jacoco.version}</version>
+        <version>${jacoco.plugin.version}</version>
         <dependencies>
           <dependency>
             <groupId>org.codehaus.plexus</groupId>
@@ -324,7 +335,8 @@
 
           <java>
             <includes>
-              <include>src/**/*.java</include>
+              <include>src/main/*.java</include>
+              <include>src/test/*.java</include>
             </includes>
             <!-- Palantir Java Style -->
             <palantirJavaFormat>
@@ -410,6 +422,19 @@
           <version>${junit-jupiter.version}</version>
           <scope>test</scope>
         </dependency>
+
+        <dependency>
+          <groupId>com.tngtech.archunit</groupId>
+          <artifactId>archunit</artifactId>
+          <version>${archunit.version}</version>
+          <scope>test</scope>
+        </dependency>
+
+        <dependency><groupId>com.tngtech.archunit</groupId>
+          <artifactId>archunit-junit6</artifactId>
+          <version>${archunit.version}</version>
+          <scope>test</scope>
+        </dependency>
       </dependencies>
       
       <build>
@@ -443,6 +468,17 @@
                 <configuration>
                   <skip>true</skip>
                 </configuration>
+              </execution>
+
+              <!-- Architecture unit tests -->
+              <execution>
+                <id>00-architecture-unit-tests-execution</id>
+                <configuration>
+                  <groups>architecture</groups>
+                </configuration>
+                <goals>
+                  <goal>test</goal>
+                </goals>
               </execution>
 
               <!-- Domain tests -->
@@ -524,7 +560,7 @@
             <configuration>
               <classifier/>
               <layout>JAR</layout>
-              <mainClass>com.corusoft.bareo.bareobackend.BareoBackendApplication</mainClass>
+              <mainClass>com.corusoft.bareo.backend.BareoBackendApplication</mainClass>
               <excludeDockerCompose>true</excludeDockerCompose>
                 <layers>
                   <enabled>true</enabled>
@@ -561,6 +597,7 @@
             <configuration>
               <rules combine.children="append">
                 <banDuplicatePomDependencyVersions/>
+                <dependencyConvergence/>
                 <reactorModuleConvergence/>
                 <requireActiveProfile>
                   <message>The current Maven profile for running application in production is not enabled</message>
