@@ -1,0 +1,13 @@
+target/
+.mvn/wrapper/*
+*.class
+*.jar
+*.war
+
+.env
+*.env
+*.pem
+*.key
+*.p12
+*.jks
+firebase.json
