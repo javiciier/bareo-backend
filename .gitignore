@@ -46,3 +46,6 @@ firebase.json
 *.log
 logs
 test-output
+
+# AI files
+CLAUDE.local.md
