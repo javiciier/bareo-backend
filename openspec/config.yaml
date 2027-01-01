@@ -1,0 +1,12 @@
+schema: spec-driven
+context: |
+  Backend for a MVP that allows users to create, discover, and rate leisure and nightlife routes.
+  In this MVP, users can create routes of different bars and clubs, in a ordered way, for each city, called "routes".
+  Each user can view the different routes by city, vote them and share them.
+rules:
+  proposal:
+    - Always state what is out of scope
+  tasks:
+    - Keep each task small enough to review in a few minutes
+    - Keep proposals easy to understand for a non technical audience
+    - Always reflect specifications in English, no mather the language in which the specification or exploration is done.

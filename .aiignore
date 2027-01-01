@@ -1,3 +1,7 @@
+dev_tools
+.idea
+logs
+
 target/
 .mvn/wrapper/*
 *.class

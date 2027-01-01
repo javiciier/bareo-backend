@@ -2,6 +2,8 @@
 
 Backend for an app focused on creating, discovering, and rating bars and clubs routes.
 
+All code and documentation generated must be in English.
+
 ## 1. Tech Stack
 
 - **Language:** Java 25 with Lombok
@@ -56,9 +58,30 @@ Strictly adhere to these 5 top-level packages. **Do NOT add new top-level packag
 - **Run tests:** `mvn verify -P'testing'`
 - **Format code:** `mvn spotless:apply`
 
+## 5.1 Code Navigation (Repomix)
+
+Two local, generated files help to locate code without broad exploration. Both may be stale: the real
+source files are always the source of truth.
+
+- `repomix-structure.md` (~2k tokens): directory tree of the whole repository. Read it first when you
+  need to know where a class, package, test or config file lives, then open only the files you need.
+- `repomix-output.md` (~73k tokens): compressed pack with class and method signatures. **Never read
+  it whole.** Search it with `grep` (or the `repomix-explorer` plugin tools, if installed) to find
+  which files declare or use a type, method or annotation, then read the real files before editing.
+- Skip both for a file whose path is already known.
+- If a path listed in them no longer exists, or a file is missing from them, tell the user that they
+  need regenerating.
+
+Regenerate both after adding, moving or deleting files, or after large changes:
+
+```shell
+npx repomix@latest --style markdown --no-files --output repomix-structure.md --ignore "**/.env*,**/*.pem,**/*.key,**/*.jks,**/*.p12,**/*.keystore,repomix-*"
+npx repomix@latest --style markdown --compress --output repomix-output.md --ignore "**/.env*,**/*.pem,**/*.key,**/*.jks,**/*.p12,**/*.keystore,repomix-*"
+```
+
 ## 6. Hard Constraints & Security
 
 - **Security:** Do NOT weaken security filters or alter production behavior for tests.
-- **File Access:** Never read environment configuration files (e.g., `.env`), keys, or certificates
-  (`.pem`, `.key`, `.jks`, etc.) without explicit user permission.
+- **File Access:** Never read environment configuration files (e.g., `.env`), keys, or certificates (`.pem`, `.key`, `.jks`, etc.) without
+  explicit user permission.
 - **Git usage:** Do not commit changes without explicit user permission.
